@@ -1,3 +1,6 @@
 {"train": "12556", "at": "2026-12-17T20:18:36+05:30", "delay": 109.0, "station": "Kharak"}
 {"train": "12560", "at": "2026-12-17T20:17:55+05:30", "delay": 8.0, "station": "Tilak Bridge"}
 {"train": "19725", "at": "2026-12-17T20:18:22+05:30", "delay": 302.0, "station": "Domingarh"}
+{"train": "12556", "at": "2026-12-18T02:58:24+05:30", "delay": 186.0, "station": "Barhan Jn"}
+{"train": "12560", "at": "2026-12-18T02:58:25+05:30", "delay": 39.0, "station": "Faizullapur"}
+{"train": "19725", "at": "2026-12-18T02:57:32+05:30", "delay": 43.0, "station": "Chhalesar"}
