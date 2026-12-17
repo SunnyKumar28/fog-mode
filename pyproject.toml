@@ -1,0 +1,10 @@
+[project]
+name = "fog-mode"
+version = "0.1.0"
+description = "Emails you once, only when your two-train connection is really at risk in fog season."
+requires-python = ">=3.12"
+dependencies = []  # standard library only; boto3 comes with the Lambda runtime
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
