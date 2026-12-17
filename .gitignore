@@ -1,0 +1,27 @@
+# Secrets — never commit API keys or AWS config
+.env
+.env.*
+*.env
+samconfig.toml
+
+# SAM / build output
+.aws-sam/
+
+# Raw API responses (RailRadar terms: no bulk redistribution).
+# Only trimmed recordings (time, station, delay) belong in recordings/.
+raw/
+*.raw.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
