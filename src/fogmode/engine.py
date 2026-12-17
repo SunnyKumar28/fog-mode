@@ -9,8 +9,8 @@ from datetime import datetime, timedelta
 
 from .models import (
     ALERT_STATES,
-    LIKELY_MISSED,
     AT_RISK,
+    LIKELY_MISSED,
     ON_TRACK,
     SEVERITY,
     WATCHING,
@@ -160,13 +160,22 @@ def _next_state(trip, train1, train2, now, current: str, needed: int) -> str:
 
 
 def _fresh_readings(trip, train1, train2, now, needed: int) -> list[_Reading] | None:
-    """Readings from the last `needed` train 1 reports, or None if any is stale."""
+    """Readings as of the last `needed` reports from either train.
+
+    A new report from train 2 is evidence too: in fog a late second train is
+    often what saves the connection. Returns None if any of those reports is
+    stale or train 1 had not reported yet.
+    """
+    times = sorted({r.at for r in train1 + train2}, reverse=True)[:needed]
+    if len(times) < needed or any(_minutes(now - t) >= FRESH_MIN for t in times):
+        return None
     readings = []
-    for k in range(needed):
-        upto = train1[: len(train1) - k]
-        if not upto or _minutes(now - upto[-1].at) >= FRESH_MIN:
+    for t in times:
+        upto1 = [r for r in train1 if r.at <= t]
+        upto2 = [r for r in train2 if r.at <= t]
+        if not upto1:
             return None
-        readings.append(_reading(trip, upto, train2, now))
+        readings.append(_reading(trip, upto1, upto2, now))
     return readings
 
 

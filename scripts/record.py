@@ -56,9 +56,8 @@ def main() -> None:
             }
             with out.open("a") as f:
                 f.write(json.dumps(line) + "\n")
-            print(
-                f"{datetime.now(IST):%H:%M} {train}: {report.delay_min:.0f} min late near {report.station}"
-            )
+            late = f"{report.delay_min:.0f} min late near {report.station}"
+            print(f"{datetime.now(IST):%H:%M} {train}: {late}")
         print(f"  requests used: {used}/{args.max_requests}")
         time.sleep(args.every * 60)
 

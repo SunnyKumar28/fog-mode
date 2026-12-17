@@ -21,6 +21,8 @@ class Trip:
     arr1: datetime  # train 1's scheduled arrival at the junction
     dep2: datetime  # train 2's scheduled departure from the junction
     transfer_min: float = 20  # minutes needed to change platforms
+    junction_name: str = ""  # e.g. "Kanpur Central", for messages
+    destination: str = ""  # where train 2 goes, e.g. "Gorakhpur"
     state: str = ON_TRACK  # state currently shown on the trip card
     emails_sent: list[str] = field(default_factory=list)  # states already emailed
 

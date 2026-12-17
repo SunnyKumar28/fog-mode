@@ -5,6 +5,19 @@ description = "Emails you once, only when your two-train connection is really at
 requires-python = ">=3.12"
 dependencies = []  # standard library only; boto3 comes with the Lambda runtime
 
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+
+[tool.coverage.run]
+source = ["src/fogmode"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

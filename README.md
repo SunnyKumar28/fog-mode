@@ -232,36 +232,42 @@ The engine takes `now` as an input, so replay only moves the clock. The page alw
 
 ---
 
-## Repository layout *(planned)*
+## Repository layout
+
+Python 3.12+, standard library only — nothing to install to run it.
 
 ```
 fog-mode/
-├── template.yaml        # SAM: Lambdas, DynamoDB table, SNS topic, Scheduler group + role
-├── src/
-│   ├── engine/          # assess(trip, reports, now) — pure, no AWS calls
-│   ├── feed/            # LiveFeed (RailRadar) and ReplayFeed
-│   ├── api/             # API Lambda: page, trips, subscribe
-│   └── poller/          # Poller Lambda: fetch, assess, alert, schedule next check
-├── web/                 # phone-friendly setup page and trip card
-├── recordings/          # trimmed recorded runs for replay (time, station, delay)
-└── tests/               # engine scenarios and fixtures
+├── src/fogmode/
+│   ├── models.py      # Trip, Report, Assessment and the four states
+│   ├── engine.py      # assess(trip, reports, now): the risk engine, pure
+│   ├── feed.py        # LiveFeed (RailRadar), ReplayFeed, junction finder
+│   ├── tracker.py     # run_check(): one check, shared by AWS and replay
+│   └── messages.py    # trip card line and alert emails
+├── scripts/
+│   ├── replay.py      # play a recorded trip through the engine, fast
+│   └── record.py      # record live delays overnight for replay
+├── recordings/        # trimmed runs for replay (time, station, delay only)
+└── tests/             # engine scenarios, feed parsing, whole-trip replays
 ```
 
-## Getting started *(planned)*
+*Planned next:* `template.yaml` (SAM), the API and poller Lambda handlers, and the web page.
 
-Prerequisites:
-
-- An AWS account with the [SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) configured for `ap-south-1`
-- A free [RailRadar API key](https://railradar.in/docs)
+## Getting started
 
 ```bash
-# deploy (planned)
-sam build
-sam deploy --guided            # region ap-south-1; RailRadar key passed as a parameter, never committed
+# run the tests
+python3 -m pytest
 
-# run the engine tests (planned)
-# run a replayed trip (planned)
+# watch a whole trip play out (6 hours in 90 seconds; add --instant for no waiting)
+python3 scripts/replay.py recordings/simulated-delhi-kanpur-gorakhpur.json
+
+# record real trains overnight (free RailRadar key; never commit it)
+export RAILRADAR_API_KEY=rg_...
+python3 scripts/record.py 12004 12560 15004 --every 15 --max-requests 200
 ```
+
+*Planned:* deploying to AWS with the [SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) in `ap-south-1`.
 
 ---
 

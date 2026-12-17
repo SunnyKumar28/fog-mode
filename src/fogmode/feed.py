@@ -107,6 +107,9 @@ class ReplayFeed:
             ),
             key=lambda r: r.at,
         )
+        # Replay starts a little before the first report unless the recording says.
+        first = self.reports[0].at if self.reports else self.trip.arr1
+        self.start = datetime.fromisoformat(recording["start"]) if "start" in recording else first
 
     @classmethod
     def load(cls, path: str | Path) -> "ReplayFeed":
@@ -125,4 +128,6 @@ def trip_from_dict(d: dict) -> Trip:
         arr1=datetime.fromisoformat(d["arr1"]),
         dep2=datetime.fromisoformat(d["dep2"]),
         transfer_min=float(d.get("transfer_min", 20)),
+        junction_name=d.get("junction_name", ""),
+        destination=d.get("destination", ""),
     )

@@ -121,6 +121,20 @@ def test_late_second_train_brings_the_trip_back_on_track():
     assert result.email == ON_TRACK  # one calm "back on track"
 
 
+def test_train_2_reports_count_as_fresh_evidence():
+    # Train 1 reports only every 30 min, so its previous report is stale.
+    # Two fresh train 2 reports showing a long delay still call off the alert.
+    t = trip(state=AT_RISK, emails_sent=[AT_RISK])
+    reports = train1(("15:25", 35), ("15:55", 35)) + [
+        Report(leg=2, at=at("15:45"), delay_min=30),
+        Report(leg=2, at=at("15:58"), delay_min=30),
+    ]
+    result = assess(t, reports, at("16:00"))
+    assert result.margin_min == 35
+    assert result.state == ON_TRACK
+    assert result.email == ON_TRACK
+
+
 def test_small_recovery_does_not_call_off_the_alert():
     t = trip(state=AT_RISK, emails_sent=[AT_RISK])
     result = assess(t, train1(("15:40", 35), ("15:55", 35)), at("16:00"))

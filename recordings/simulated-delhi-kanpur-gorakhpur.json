@@ -1,0 +1,48 @@
+{
+  "label": "SIMULATED",
+  "simulated": true,
+  "about": "Hand-built trace shaped on a foggy evening on the Delhi-Kanpur line. Not real data. Train numbers SIM-1 and SIM-2 are placeholders.",
+  "start": "2026-12-18T15:45:00+05:30",
+  "trip": {
+    "train1": "SIM-1",
+    "train2": "SIM-2",
+    "junction": "CNB",
+    "junction_name": "Kanpur Central",
+    "destination": "Gorakhpur",
+    "arr1": "2026-12-18T22:00:00+05:30",
+    "dep2": "2026-12-18T23:40:00+05:30",
+    "transfer_min": 26
+  },
+  "reports": [
+    {"leg": 1, "at": "2026-12-18T15:55:00+05:30", "delay": 5, "station": "New Delhi"},
+    {"leg": 1, "at": "2026-12-18T16:10:00+05:30", "delay": 10, "station": "Ghaziabad"},
+    {"leg": 1, "at": "2026-12-18T16:25:00+05:30", "delay": 15, "station": "Dadri"},
+    {"leg": 1, "at": "2026-12-18T16:45:00+05:30", "delay": 25, "station": "Khurja Jn"},
+    {"leg": 1, "at": "2026-12-18T17:05:00+05:30", "delay": 35, "station": "Aligarh Jn"},
+    {"leg": 1, "at": "2026-12-18T17:20:00+05:30", "delay": 40, "station": "Aligarh Jn"},
+    {"leg": 1, "at": "2026-12-18T18:20:00+05:30", "delay": 75, "station": "Hathras Jn"},
+    {"leg": 1, "at": "2026-12-18T18:35:00+05:30", "delay": 85, "station": "Tundla Jn"},
+    {"leg": 1, "at": "2026-12-18T18:50:00+05:30", "delay": 95, "station": "Firozabad"},
+    {"leg": 1, "at": "2026-12-18T19:10:00+05:30", "delay": 110, "station": "Shikohabad Jn"},
+    {"leg": 1, "at": "2026-12-18T19:30:00+05:30", "delay": 120, "station": "Etawah Jn"},
+    {"leg": 1, "at": "2026-12-18T19:50:00+05:30", "delay": 125, "station": "Etawah Jn"},
+    {"leg": 1, "at": "2026-12-18T20:15:00+05:30", "delay": 130, "station": "Bharthana"},
+    {"leg": 1, "at": "2026-12-18T20:40:00+05:30", "delay": 135, "station": "Achalda"},
+    {"leg": 1, "at": "2026-12-18T21:05:00+05:30", "delay": 140, "station": "Phaphund"},
+    {"leg": 1, "at": "2026-12-18T21:30:00+05:30", "delay": 145, "station": "Jhinjhak"},
+    {"leg": 1, "at": "2026-12-18T22:00:00+05:30", "delay": 150, "station": "Rura"},
+    {"leg": 1, "at": "2026-12-18T22:30:00+05:30", "delay": 150, "station": "Panki"},
+    {"leg": 1, "at": "2026-12-18T23:00:00+05:30", "delay": 150, "station": "Panki"},
+    {"leg": 1, "at": "2026-12-18T23:30:00+05:30", "delay": 150, "station": "Kanpur Central"},
+    {"leg": 2, "at": "2026-12-18T21:45:00+05:30", "delay": 60, "station": "Shikohabad Jn"},
+    {"leg": 2, "at": "2026-12-18T22:05:00+05:30", "delay": 80, "station": "Etawah Jn"},
+    {"leg": 2, "at": "2026-12-18T22:25:00+05:30", "delay": 100, "station": "Bharthana"},
+    {"leg": 2, "at": "2026-12-18T22:45:00+05:30", "delay": 110, "station": "Phaphund"},
+    {"leg": 2, "at": "2026-12-18T23:05:00+05:30", "delay": 115, "station": "Rura"},
+    {"leg": 2, "at": "2026-12-18T23:25:00+05:30", "delay": 115, "station": "Panki"}
+  ],
+  "next_trains": [
+    {"departs": "00:55", "name": "SIM-3", "delay": 30},
+    {"departs": "02:10", "name": "SIM-4", "delay": 0}
+  ]
+}
