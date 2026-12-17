@@ -5,18 +5,19 @@
 # Needs the repo secret RAILRADAR_API_KEY:
 #   gh secret set -f .env --repo SunnyKumar28/fog-mode
 #
-# Window: Thu 17 Dec ~19:30 IST to Fri 18 Dec 12:30 IST (about 68 runs x 3
-# trains = ~204 of the 500 free requests). Outside the window --until makes the
-# script exit without calling the API. Disable afterwards:
+# Window: until Fri 18 Dec 12:30 IST (at most ~55 more runs x 3 trains = ~165
+# of the 500 free requests). After that --until makes the script exit without
+# calling the API. Disable afterwards:
 #   gh workflow disable record.yml --repo SunnyKumar28/fog-mode
 
 name: Record trains
 
 on:
   schedule:
-    # GitHub cron is UTC (IST = UTC+5:30); off the hour, since :00 runs are often delayed.
-    - cron: "7,22,37,52 14-23 * * *" # 19:37 - 05:22 IST
-    - cron: "7,22,37,52 0-6 * * *" # 05:37 - 12:22 IST
+    # Every 15 min, off the hour (:00 runs are often delayed). One plain entry:
+    # --until stops API calls after the window. Changing this line also makes
+    # GitHub re-register the schedule, which never fired for the first version.
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch: # "Run workflow" button, for a manual test
 
 permissions:
