@@ -1,0 +1,22 @@
+{
+  "_note": "Trimmed from the example response in RailRadar's public docs (/docs/live-train-status). Only the fields Fog Mode reads.",
+  "success": true,
+  "data": {
+    "trainNumber": "12919",
+    "lastUpdatedAt": "2026-11-02T14:01:51+05:30",
+    "status": "running",
+    "isLive": true,
+    "delayMinutes": 4,
+    "currentLocation": {
+      "stationCode": "UJN",
+      "stationName": "Ujjain Jn",
+      "status": "at-station",
+      "delayMinutes": 4
+    },
+    "route": [
+      {"sequence": 1, "stationCode": "DADN", "isHalt": true, "scheduledDeparture": "2026-11-02T11:50:00+05:30"},
+      {"sequence": 2, "stationCode": "HKH", "isHalt": false, "scheduledArrival": "2026-11-02T11:52:00+05:30"},
+      {"sequence": 19, "stationCode": "UJN", "isHalt": true, "scheduledArrival": "2026-11-02T13:55:00+05:30"}
+    ]
+  }
+}

@@ -21,6 +21,9 @@ __pycache__/
 # Node
 node_modules/
 
+# Local Claude Code permissions (machine-specific)
+.claude/
+
 # Editors / OS
 .vscode/
 .idea/
