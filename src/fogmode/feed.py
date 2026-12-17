@@ -31,6 +31,10 @@ def parse_live(payload: dict, leg: int) -> Report | None:
     data = payload.get("data") or {}
     if not data.get("isLive") or not data.get("lastUpdatedAt"):
         return None
+    # Before a run starts RailRadar still says isLive, but with no tracking and
+    # the previous run's timestamp. That is not a report.
+    if data.get("status") == "not-started" or data.get("trackingMode") == "none":
+        return None
     where = data.get("currentLocation") or {}
     delay = data.get("delayMinutes", where.get("delayMinutes"))
     if delay is None:

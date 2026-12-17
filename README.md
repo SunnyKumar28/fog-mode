@@ -262,10 +262,12 @@ python3 -m pytest
 # watch a whole trip play out (6 hours in 90 seconds; add --instant for no waiting)
 python3 scripts/replay.py recordings/simulated-delhi-kanpur-gorakhpur.json
 
-# record real trains overnight (free RailRadar key; never commit it)
-export RAILRADAR_API_KEY=rg_...
-python3 scripts/record.py 12004 12560 15004 --every 15 --max-requests 200
+# record real trains overnight (free RailRadar key in the git-ignored .env file)
+echo "RAILRADAR_API_KEY=rg_..." > .env
+python3 scripts/record.py 12556 12560 19725 --every 15 --max-requests 200
 ```
+
+**Recording in the cloud.** [`.github/workflows/record.yml`](.github/workflows/record.yml) runs the recorder every 15 minutes on GitHub Actions, so it keeps going with the laptop off. Readings (time, station, delay only) go to the `recordings` branch. It needs the key as a repo secret: `gh secret set -f .env`.
 
 *Planned:* deploying to AWS with the [SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) in `ap-south-1`.
 

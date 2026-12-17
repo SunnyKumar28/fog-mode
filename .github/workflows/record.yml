@@ -1,0 +1,64 @@
+# Records live train delays every 15 minutes in GitHub's cloud, so recording
+# keeps going with the laptop off. Readings (time, station, delay only) are
+# committed to the `recordings` branch, keeping main clean.
+#
+# Needs the repo secret RAILRADAR_API_KEY:
+#   gh secret set -f .env --repo SunnyKumar28/fog-mode
+#
+# Window: Thu 17 Dec ~19:30 IST to Fri 18 Dec 12:30 IST (about 68 runs x 3
+# trains = ~204 of the 500 free requests). Outside the window --until makes the
+# script exit without calling the API. Disable afterwards:
+#   gh workflow disable record.yml --repo SunnyKumar28/fog-mode
+
+name: Record trains
+
+on:
+  schedule:
+    # GitHub cron is UTC (IST = UTC+5:30); off the hour, since :00 runs are often delayed.
+    - cron: "7,22,37,52 14-23 * * *" # 19:37 - 05:22 IST
+    - cron: "7,22,37,52 0-6 * * *" # 05:37 - 12:22 IST
+  workflow_dispatch: # "Run workflow" button, for a manual test
+
+permissions:
+  contents: write # push readings to the recordings branch
+
+concurrency:
+  group: record-trains
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TRAINS: "12556 12560 19725" # Gorakhdham SF, Shiv Ganga, Khatipura-Darbhanga Amrit Bharat
+      UNTIL: "2026-12-18T12:30:00+05:30"
+      OUT: data/recordings/recorded-2026-12-17-night.jsonl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Open the recordings branch
+        run: |
+          if git fetch --quiet origin recordings; then
+            git worktree add -B recordings data origin/recordings
+          else
+            git worktree add --orphan -b recordings data
+          fi
+
+      - name: Record one pass
+        env:
+          RAILRADAR_API_KEY: ${{ secrets.RAILRADAR_API_KEY }}
+        run: python3 scripts/record.py $TRAINS --once --until "$UNTIL" --out "$OUT"
+
+      - name: Save new readings
+        working-directory: data
+        run: |
+          git config user.name "fog-mode recorder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recordings
+          if git diff --cached --quiet; then
+            echo "No new readings."
+          else
+            git commit -m "Record trains $(TZ=Asia/Kolkata date '+%d %b %H:%M IST')"
+            git push origin recordings
+          fi

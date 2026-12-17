@@ -26,6 +26,21 @@ def test_parse_live_returns_none_when_train_is_not_live():
     assert parse_live({"success": False}, leg=1) is None
 
 
+def test_parse_live_ignores_a_run_that_has_not_started():
+    # Real shape seen on 12560 before departure: isLive true, no tracking,
+    # no top-level delay, and the previous day's timestamp.
+    not_started = {
+        "data": {
+            "isLive": True,
+            "status": "not-started",
+            "trackingMode": "none",
+            "lastUpdatedAt": "2026-12-16T20:08:17+05:30",
+            "currentLocation": {"stationName": "New Delhi", "delayMinutes": 0},
+        }
+    }
+    assert parse_live(not_started, leg=1) is None
+
+
 def test_find_junctions_returns_shared_halts_in_order():
     route1 = [{"stationCode": c} for c in ["NDLS", "GZB", "ALJN", "CNB", "LKO"]]
     route2 = [{"stationCode": c} for c in ["CNB", "LKO", "GKP"]]
