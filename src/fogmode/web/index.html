@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog Mode</title>
+<meta name="description" content="Two trains, one change. Fog Mode stays quiet unless your connection is really at risk.">
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --ink: #14202b; --muted: #5b6875; --line: #dde3e9;
+    --accent: #1f5f8b; --accent-ink: #ffffff;
+    --ok: #1c7c4a; --watch: #8a6d00; --risk: #b8560b; --miss: #b42318;
+    --ok-bg: #e7f5ee; --watch-bg: #fbf4d9; --risk-bg: #fdeedf; --miss-bg: #fde8e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d; --card: #17212b; --ink: #e8eef3; --muted: #9aa8b5; --line: #2a3742;
+      --accent: #6fb3e0; --accent-ink: #0f161d;
+      --ok: #5fd39a; --watch: #e6c84f; --risk: #f3a15a; --miss: #ff8a7a;
+      --ok-bg: #12291f; --watch-bg: #2b2611; --risk-bg: #2e1f12; --miss-bg: #301615;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 18px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  input, select { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+                  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .echo { color: var(--muted); font-size: 0.92rem; margin-top: 6px; min-height: 1.2em; }
+  .echo.good { color: var(--ok); }
+  .echo.bad { color: var(--miss); }
+  .pace { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pace button { font: inherit; font-size: 0.9rem; padding: 10px 6px; border-radius: 10px;
+                 border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .pace button[aria-pressed="true"] { border-color: var(--accent); outline: 2px solid var(--accent); }
+  .go { width: 100%; margin-top: 18px; font: inherit; font-weight: 700; padding: 13px;
+        border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .go:disabled { opacity: 0.5; cursor: default; }
+  .link { background: none; border: 0; color: var(--accent); font: inherit; padding: 0;
+          cursor: pointer; text-decoration: underline; }
+  .banner { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px;
+            border-radius: 999px; display: inline-block; margin-bottom: 10px; }
+  .banner.LIVE { background: var(--ok-bg); color: var(--ok); }
+  .banner.REPLAY { background: var(--watch-bg); color: var(--watch); }
+  .state { border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; border: 1px solid var(--line); }
+  .state .tag { font-weight: 800; font-size: 1.25rem; }
+  .state p { margin: 4px 0 0; }
+  .ON_TRACK { background: var(--ok-bg); } .ON_TRACK .tag { color: var(--ok); }
+  .WATCHING { background: var(--watch-bg); } .WATCHING .tag { color: var(--watch); }
+  .AT_RISK { background: var(--risk-bg); } .AT_RISK .tag { color: var(--risk); }
+  .LIKELY_MISSED { background: var(--miss-bg); } .LIKELY_MISSED .tag { color: var(--miss); }
+  ul.facts { margin: 0; padding-left: 20px; } ul.facts li { margin: 6px 0; }
+  .meta { display: grid; gap: 8px; font-size: 0.95rem; }
+  .meta div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .meta div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .meta span:first-child { color: var(--muted); }
+  .warn { color: var(--miss); font-weight: 600; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .error { color: var(--miss); margin-top: 12px; }
+  footer { color: var(--muted); font-size: 0.82rem; margin-top: 28px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fog Mode</h1>
+  <p class="lead">Two trains, one change. In winter fog the first train can run hours late.
+    We watch both trains and stay quiet unless your connection is really at risk. Then we email you once,
+    with what to do.</p>
+
+  <!-- Setup -->
+  <section id="setup">
+    <div class="card">
+      <h2>See it work: replay a real foggy night</h2>
+      <p style="margin-top:0">Replay 17&ndash;18 Dec 2026: 12556 from New Delhi ran four hours late into Kanpur,
+        where the 19725 to Darbhanga was due at 07:30. Played 20&times; faster, so the emails reach you in minutes.</p>
+      <label for="demo-email">Your email</label>
+      <input id="demo-email" type="email" placeholder="you@example.com">
+      <button class="go" id="demo-go" type="button">Play the replay</button>
+      <div class="error" id="demo-error" role="alert"></div>
+    </div>
+
+    <div class="card">
+      <h2>Watch my trip</h2>
+      <form id="trip-form" autocomplete="on">
+        <label for="t1">First train number</label>
+        <input id="t1" inputmode="numeric" maxlength="5" placeholder="e.g. 12556" required>
+        <div class="echo" id="t1-echo"></div>
+
+        <label for="board">Where you board it</label>
+        <select id="board" disabled required><option value="">Enter the train number first</option></select>
+
+        <label for="date">Date on your first ticket</label>
+        <input id="date" type="date" required>
+
+        <label for="t2">Second train number</label>
+        <input id="t2" inputmode="numeric" maxlength="5" placeholder="e.g. 19725" required>
+        <div class="echo" id="t2-echo"></div>
+
+        <label for="change">Where you change trains</label>
+        <select id="change" disabled required><option value="">Enter both trains first</option></select>
+
+        <label>How fast can you change platforms?</label>
+        <div class="pace" role="group" aria-label="Pace">
+          <button type="button" data-pace="light" aria-pressed="false">Light bag</button>
+          <button type="button" data-pace="luggage" aria-pressed="true">With luggage</button>
+          <button type="button" data-pace="elderly_or_child">Elderly or child</button>
+        </div>
+
+        <label for="email">Email for alerts <span class="hint">(yours, or a family member's)</span></label>
+        <input id="email" type="email" placeholder="you@example.com" required>
+
+        <label for="label">Name this trip <span class="hint">(optional, e.g. "Maa's trip")</span></label>
+        <input id="label" maxlength="40">
+
+        <button class="go" id="go" type="submit">Start watching</button>
+        <div class="error" id="form-error" role="alert"></div>
+      </form>
+    </div>
+
+  </section>
+
+  <!-- Status -->
+  <section id="status" hidden>
+    <span class="banner" id="s-mode"></span>
+    <h2 id="s-label"></h2>
+    <p id="s-summary" class="lead"></p>
+    <div class="state" id="s-state">
+      <div class="tag" id="s-tag"></div>
+      <p id="s-headline"></p>
+    </div>
+    <div class="card" id="s-facts-card"><ul class="facts" id="s-facts"></ul></div>
+    <div class="card meta">
+      <div><span>Alert emails</span><span id="s-email"></span></div>
+      <div><span>Last checked</span><span id="s-checked"></span></div>
+      <div><span>Last report from the first train</span><span id="s-report"></span></div>
+      <div><span>Emails sent</span><span id="s-sent"></span></div>
+    </div>
+    <p class="hint">Bookmark this page. It updates by itself. <button class="link" id="new-trip">Watch another trip</button></p>
+  </section>
+
+  <footer>Fog Mode is not affiliated with Indian Railways and never books or cancels for you.
+    Always confirm on NTES or call 139. Train data: RailRadar, GPS from passengers' phones on board;
+    it can be late or missing. Built for AWS Winter Hacks.</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (path, body) => {
+  const res = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const data = await res.json().catch(() => ({error: "Something went wrong. Try again."}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+};
+const fill = (select, items, placeholder) => {
+  select.innerHTML = "";
+  const first = new Option(placeholder, ""); select.add(first);
+  items.forEach(({value, text}) => select.add(new Option(text, value)));
+  select.disabled = items.length === 0;
+  if (items.length === 1) select.value = items[0].value;
+};
+
+// --- setup -------------------------------------------------------------------
+let pace = "luggage";
+document.querySelectorAll(".pace button").forEach((b) => b.addEventListener("click", () => {
+  pace = b.dataset.pace;
+  document.querySelectorAll(".pace button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+}));
+$("date").valueAsDate = new Date();
+
+async function lookUp(input, echo) {
+  const n = input.value.trim();
+  echo.className = "echo"; echo.textContent = "";
+  if (!/^\d{5}$/.test(n)) return null;
+  echo.textContent = "Looking it up…";
+  try {
+    const info = await api(`/api/train/${n}`);
+    echo.className = "echo good"; echo.textContent = `✓ ${info.number} ${info.name}`;
+    return info;
+  } catch (e) { echo.className = "echo bad"; echo.textContent = e.message; return null; }
+}
+
+$("t1").addEventListener("change", async () => {
+  const info = await lookUp($("t1"), $("t1-echo"));
+  fill($("board"), info ? info.boarding.map((s) => ({value: s.code, text: `${s.name} (${s.code}), leaves ${s.departs}`})) : [],
+       info ? "Pick your boarding station" : "Enter the train number first");
+  loadChanges();
+});
+$("t2").addEventListener("change", async () => { await lookUp($("t2"), $("t2-echo")); loadChanges(); });
+$("board").addEventListener("change", loadChanges);
+
+async function loadChanges() {
+  const t1 = $("t1").value.trim(), t2 = $("t2").value.trim(), board = $("board").value;
+  if (!t1 || !t2 || !board) { fill($("change"), [], "Enter both trains first"); return; }
+  try {
+    const opts = await api(`/api/changes?train1=${t1}&train2=${t2}&board=${board}`);
+    fill($("change"), opts.map((s) => ({value: s.code, text: `${s.name} (${s.code})`})), "Pick where you change");
+    $("form-error").textContent = "";
+  } catch (e) { fill($("change"), [], "No shared station"); $("form-error").textContent = e.message; }
+}
+
+$("trip-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("go").disabled = true; $("form-error").textContent = "";
+  try {
+    const made = await api("/api/trips", {
+      train1: $("t1").value.trim(), train2: $("t2").value.trim(), board: $("board").value,
+      date: $("date").value, change: $("change").value, pace, email: $("email").value.trim(),
+      label: $("label").value.trim(),
+    });
+    started(made);
+  } catch (e) { $("form-error").textContent = e.message; }
+  finally { $("go").disabled = false; }
+});
+
+$("demo-go").addEventListener("click", async () => {
+  $("demo-go").disabled = true; $("demo-error").textContent = "";
+  try { started(await api("/api/demo", {email: $("demo-email").value.trim()})); }
+  catch (e) { $("demo-error").textContent = e.message; }
+  finally { $("demo-go").disabled = false; }
+});
+
+function started(made) {
+  sessionStorage.setItem("fog-confirm", made.confirm);
+  location.hash = `t=${made.trip_id}`;
+}
+
+// --- status ------------------------------------------------------------------
+const LABEL = {ON_TRACK: "On track", WATCHING: "Watching", AT_RISK: "At risk", LIKELY_MISSED: "Likely missed"};
+let timer = null;
+
+async function showStatus(id) {
+  $("setup").hidden = true; $("status").hidden = false;
+  try { render(await api(`/api/trips/${id}`)); }
+  catch (e) { $("s-summary").textContent = e.message; }
+  clearTimeout(timer);
+  timer = setTimeout(() => showStatus(id), 20000);
+}
+
+function render(v) {
+  $("s-mode").textContent = v.mode === "REPLAY" ? "REPLAY · recorded data, sped up" : "LIVE";
+  $("s-mode").className = `banner ${v.mode}`;
+  $("s-label").textContent = v.label || "Your trip";
+  $("s-summary").textContent = v.summary;
+  const state = v.state;
+  $("s-state").className = `state ${state || "WATCHING"}`;
+  $("s-tag").textContent = state ? LABEL[state] : "Starting…";
+  $("s-headline").textContent = v.done ? `${v.headline || ""} This trip is finished.`
+    : (v.headline || "Your first check runs within a minute or two.");
+  $("s-facts").innerHTML = "";
+  (v.lines || []).forEach((l) => { const li = document.createElement("li"); li.textContent = l; $("s-facts").append(li); });
+  $("s-facts-card").hidden = !(v.lines || []).length;
+  $("s-email").innerHTML = v.email_confirmed ? '<span class="ok">Confirmed</span>'
+    : '<span class="warn">Not confirmed yet: open the email from AWS Notifications (check spam) and tap Confirm</span>';
+  $("s-checked").textContent = v.last_checked_min == null ? "Not yet"
+    : v.last_checked_min < 1 ? "Just now" : `${v.last_checked_min} min ago`;
+  const r = v.last_report;
+  $("s-report").textContent = r ? `${r.station || "On the way"}, ${Math.round(r.delay_min)} min late${v.stale ? " (old: we may have lost track)" : ""}` : "None yet";
+  $("s-sent").textContent = `${v.emails_sent} of 3 at most`;
+}
+
+$("new-trip").addEventListener("click", () => { history.pushState("", "", location.pathname); route(); });
+function route() {
+  const m = location.hash.match(/t=([0-9a-f]{12})/);
+  if (m) { showStatus(m[1]); } else { clearTimeout(timer); $("setup").hidden = false; $("status").hidden = true; }
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

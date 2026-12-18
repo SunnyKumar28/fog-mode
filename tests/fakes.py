@@ -31,6 +31,9 @@ class FakeCloud:
     def schedule(self, trip_id, when, check_no):
         self.schedules.append(when)
 
+    def status_url(self, trip_id):
+        return f"https://fog.test/#t={trip_id}"
+
     def api_key(self):
         raise AssertionError("tests must not call the live API")
 

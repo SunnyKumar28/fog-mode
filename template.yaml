@@ -1,0 +1,152 @@
+# Fog Mode on AWS (ap-south-1). Deploy: sam build && sam deploy --guided
+#
+#   HTTP API ──> ApiFunction ──> DynamoDB (trips)      the page and /api/*
+#                    │      └──> SNS (email subscribe)
+#                    └──> EventBridge Scheduler: "check this trip in 1 min"
+#   Scheduler ──> CheckFunction ──> RailRadar, DynamoDB, SNS (alert email)
+#                    └──> Scheduler: "check again in 10 or 20 min"
+#
+# Before the first deploy, store the RailRadar key (never in this file):
+#   aws ssm put-parameter --name /fogmode/railradar-api-key --type SecureString --value <key>
+
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Fog Mode - watches a two-train connection and emails only when it is at risk.
+
+Parameters:
+  ApiKeyParameterName:
+    Type: String
+    Default: fogmode/railradar-api-key
+    Description: Name (without the leading slash) of the SSM SecureString with the RailRadar key.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    CodeUri: src/
+    MemorySize: 256
+    Timeout: 30
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Trips
+        TOPIC_ARN: !Ref Alerts
+        API_KEY_PARAM: !Sub "/${ApiKeyParameterName}"
+        SCHEDULER_ROLE_ARN: !GetAtt SchedulerRole.Arn
+        CHECK_FUNCTION_ARN: !Sub "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-check"
+
+Resources:
+  # One item per trip (the whole trip as JSON), plus cached timetables.
+  Trips:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+
+  # Alert emails. Each traveller's subscription filters on their trip IDs.
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Fog Mode
+
+  # Lets EventBridge Scheduler run the check, and nothing else.
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: invoke-check
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-check"
+
+  CheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-check"
+      Description: One check of one trip, run by EventBridge Scheduler.
+      Handler: fogmode.cloud.check_handler
+      Environment:
+        Variables:  # for the status link in emails (the API can't reference itself)
+          SITE_URL: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Trips
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt Alerts.TopicName
+        - SSMParameterReadPolicy:
+            ParameterName: !Ref ApiKeyParameterName
+        - Statement:
+            - Effect: Allow
+              Action: scheduler:CreateSchedule
+              Resource: !Sub "arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/fog-*"
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:  # a public page: keep abuse cheap
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: The web page and /api/*.
+      Handler: fogmode.api.handler
+      Events:
+        Page:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: GET
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/{proxy+}
+            Method: ANY
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Trips
+        - SSMParameterReadPolicy:
+            ParameterName: !Ref ApiKeyParameterName
+        - Statement:
+            - Effect: Allow
+              Action: sns:Subscribe
+              Resource: !Ref Alerts
+            - Effect: Allow
+              Action:
+                - sns:GetSubscriptionAttributes
+                - sns:SetSubscriptionAttributes
+              Resource: !Sub "${Alerts}:*"
+            - Effect: Allow
+              Action: scheduler:CreateSchedule
+              Resource: !Sub "arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/fog-*"
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
+
+Outputs:
+  WebsiteUrl:
+    Description: Open this to use Fog Mode.
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"

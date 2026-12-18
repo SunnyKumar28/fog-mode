@@ -42,7 +42,10 @@ def check_trip(trip_id: str, cloud, real_now: datetime) -> Assessment | None:
     if result.email:
         latest = next((r for r in reversed(rec.reports) if r.leg == 1), None)
         label = feed.label if rec.replay else ""
-        subject, body = alert_email(rec.trip, result, latest, now, rec.next_trains, label)
+        url = cloud.status_url(trip_id)
+        subject, body = alert_email(
+            rec.trip, result, latest, now, rec.next_trains, label, status_url=url
+        )
         cloud.send(trip_id, subject, body)
     if not rec.done:
         wait = max(timedelta(minutes=result.next_check_min / rec.speed), MIN_WAIT)
@@ -166,6 +169,9 @@ class AwsCloud:
             )
         except self.scheduler.exceptions.ConflictException:
             pass  # already booked by an earlier attempt of this same check
+
+    def status_url(self, trip_id: str) -> str:
+        return f"{os.environ.get('SITE_URL', '')}#t={trip_id}"
 
     def api_key(self) -> str:
         param = self.ssm.get_parameter(Name=os.environ["API_KEY_PARAM"], WithDecryption=True)

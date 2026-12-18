@@ -56,6 +56,7 @@ def test_cloud_replay_matches_local_replay_exactly():
     assert "At risk: you may miss 19725 at Kanpur Central" in subjects[0]
     assert subjects[1].startswith("[RECORDED 17-18 Dec 2026] Back on track")
     assert load(cloud.saved["t1"]).trip.emails_sent == [AT_RISK, ON_TRACK]
+    assert all("Live status: https://fog.test/#t=t1" in body for _, _, body in cloud.emails)
 
 
 def test_finished_trip_is_not_checked_again():
