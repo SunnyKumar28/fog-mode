@@ -48,6 +48,13 @@ def stops(timetable: dict) -> list[Stop]:
     ]
 
 
+def names_after(timetable: dict, code: str) -> list[str]:
+    """Every station name on the route after `code`, halts or not (GPS reports both)."""
+    route = timetable.get("data", timetable)["route"]
+    codes = [s["station"]["code"] for s in route]
+    return [s["station"]["name"] for s in route[codes.index(code) + 1 :]]
+
+
 def boarding_options(tt1: dict) -> list[Stop]:
     """Where you can get on train 1: every halt but the last."""
     return [s for s in stops(tt1) if s.departure]
@@ -82,6 +89,12 @@ def plan_trip(
 
     # Train 1: the ticket date is the day you board, not always the day it starts.
     start1 = ticket_date - timedelta(days=b.departure_day - 1)
+    run_days1 = tt1.get("data", tt1)["train"].get("runDays") or DAYS
+    if DAYS[start1.weekday()] not in run_days1:
+        raise SetupError(
+            f"Train {_number(tt1)} doesn't leave {b.name} on {ticket_date:%a %d %b}. "
+            "Check the date on your ticket."
+        )
     boards = _at(start1, b.departure_day, b.departure)
     arr1 = _at(start1, j1.arrival_day, j1.arrival)
 
@@ -101,6 +114,8 @@ def plan_trip(
         transfer_min=transfer_minutes(size, pace),
         run1=start1.isoformat(),
         run2=start2.isoformat(),
+        dep1=boards,
+        after1=names_after(tt1, change),
     )
     gap = int((dep2 - arr1).total_seconds() // 60)
     summary = (

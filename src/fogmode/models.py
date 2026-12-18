@@ -30,6 +30,9 @@ class Trip:
     emails_sent: list[str] = field(default_factory=list)  # states already emailed
     run1: str = ""  # date train 1's run starts (YYYY-MM-DD); a train runs once a day
     run2: str = ""  # same for train 2; "" means whichever run is current
+    dep1: datetime | None = None  # when the traveller boards train 1
+    # Station names train 1 passes after the junction (its reports there are ignored).
+    after1: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -57,3 +60,4 @@ class Assessment:
     next_check_min: int  # when the poller should look again
     check_train2: bool  # whether train 2 is worth fetching yet
     done: bool  # train 2 has left; stop checking
+    arrived1: bool = False  # train 1 has reported at or past the junction

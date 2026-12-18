@@ -64,8 +64,24 @@ def test_trip_across_midnight():
 
 
 def test_one_jump_in_the_feed_is_not_enough_to_alert():
-    result = assess(trip(), train1(("15:40", 0), ("15:55", 95)), at("16:00"))
+    result = assess(trip(), train1(("15:20", 0), ("15:55", 95)), at("16:00"))
     assert result.state == WATCHING  # shown on the card, no email
+    assert result.email is None
+
+
+def test_upward_glitch_is_held_and_the_real_reports_after_it_are_kept():
+    # From the real night, train 2: 13, then 417 fifteen minutes later, then 17.
+    glitch = train1(("15:30", 5), ("15:45", 400), ("15:55", 6))
+    result = assess(trip(), glitch, at("16:00"))
+    assert result.delay1_min == 6
+    # A rise that the next report confirms is believed.
+    real = train1(("15:30", 0), ("15:45", 40), ("15:55", 45))
+    assert assess(trip(), real, at("16:00")).delay1_min >= 45
+
+
+def test_an_unconfirmed_jump_is_not_used_yet():
+    result = assess(trip(), train1(("15:40", 0), ("15:55", 95)), at("16:00"))
+    assert result.delay1_min == 0
     assert result.email is None
 
 
@@ -152,11 +168,56 @@ def test_small_recovery_does_not_call_off_the_alert():
     assert result.email is None
 
 
-def test_never_send_the_same_state_twice():
+def test_a_new_fall_after_back_on_track_is_emailed():
+    # The last email said "safe again", so falling back to At risk must be said.
     t = trip(state=ON_TRACK, emails_sent=[AT_RISK, ON_TRACK])
     result = assess(t, train1(("15:40", 45), ("15:55", 50)), at("16:00"))
     assert result.state == AT_RISK
+    assert result.email == AT_RISK
+
+
+def test_never_send_the_same_email_twice_or_more_than_three():
+    t = trip(state=WATCHING, emails_sent=[AT_RISK])
+    assert assess(t, train1(("15:40", 45), ("15:55", 50)), at("16:00")).email is None
+    t = trip(state=ON_TRACK, emails_sent=[AT_RISK, ON_TRACK, AT_RISK])
+    assert assess(t, train1(("15:40", 90), ("15:55", 95)), at("16:00")).email is None
+
+
+def test_one_train_1_report_plus_train_2_reports_does_not_raise_an_alert():
+    # Train 2 reporting twice says nothing new about train 1's delay.
+    reports = train1(("18:00", 10), ("18:50", 10), ("19:30", 75)) + [
+        Report(leg=2, at=at("19:35"), delay_min=0),
+        Report(leg=2, at=at("19:40"), delay_min=0),
+    ]
+    result = assess(trip(dep2=at("21:30")), reports, at("19:41"))
     assert result.email is None
+    assert result.state == WATCHING
+
+
+def test_train_1_reports_after_the_junction_are_not_used():
+    t = trip(dep2=at("20:45"), junction_name="Kanpur Central", after1=["Unnao Jn", "Ajgain"])
+    reports = [
+        Report(leg=1, at=at("19:45"), delay_min=10, station="Bhaupur"),
+        Report(leg=1, at=at("20:05"), delay_min=10, station="Kanpur Central"),
+        Report(leg=1, at=at("20:20"), delay_min=22, station="Unnao Jn"),
+        Report(leg=1, at=at("20:30"), delay_min=32, station="Ajgain"),
+    ]
+    result = assess(t, reports, at("20:35"))
+    assert result.delay1_min == 10
+    assert result.arrived1 is True
+    assert result.stale is False  # arrived: nothing to lose track of
+    assert result.email is None
+
+
+def test_first_report_past_the_junction_marks_arrival_with_the_one_before():
+    t = trip(junction_name="Kanpur Central", after1=["Unnao Jn"])
+    reports = [
+        Report(leg=1, at=at("19:55"), delay_min=5, station="Govindpuri"),
+        Report(leg=1, at=at("20:15"), delay_min=12, station="Unnao Jn"),
+    ]
+    result = assess(t, reports, at("20:20"))
+    assert result.arrived1 is True
+    assert result.delay1_min == 5
 
 
 def test_stops_once_train_2_has_left():

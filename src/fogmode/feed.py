@@ -126,4 +126,6 @@ def trip_from_dict(d: dict) -> Trip:
         destination=d.get("destination", ""),
         run1=d.get("run1", ""),
         run2=d.get("run2", ""),
+        dep1=datetime.fromisoformat(d["dep1"]) if d.get("dep1") else None,
+        after1=list(d.get("after1", [])),
     )

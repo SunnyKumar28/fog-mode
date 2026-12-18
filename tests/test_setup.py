@@ -51,3 +51,17 @@ def test_impossible_change_is_refused_in_plain_words():
         plan_trip(T1, T2, "NDLS", date(2026, 12, 17), "LKO")
     with pytest.raises(SetupError, match="does not stop"):
         change_options(T1, T2, "XYZ")
+
+
+def test_a_date_train_1_does_not_run_on_is_refused():
+    t1 = json.loads(json.dumps(T1))
+    t1.get("data", t1)["train"]["runDays"] = ["mon"]
+    with pytest.raises(SetupError, match="doesn't leave New Delhi on Thu 17 Dec"):
+        plan_trip(t1, T2, "NDLS", date(2026, 12, 17), "CNB")
+
+
+def test_trip_knows_when_you_board_and_where_train_1_goes_after_the_change():
+    trip = plan_trip(T1, T2, "NDLS", date(2026, 12, 17), "CNB").trip
+    assert trip.dep1 == datetime(2026, 12, 17, 21, 25, tzinfo=IST)
+    assert "Gorakhpur" in " ".join(trip.after1)
+    assert "Kanpur Central" not in trip.after1

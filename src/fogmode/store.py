@@ -25,7 +25,8 @@ class TripRecord:
     # Replay mode: a recording plays instead of live data, `speed` times faster.
     replay: dict | None = None
     speed: float = 1.0
-    started: datetime | None = None  # real time the trip was created
+    started: datetime | None = None  # real time the replay clock started
+    created: datetime | None = None  # real time the trip was set up
     summary: str = ""  # the sentence echoed back at setup
     label: str = ""  # the traveller's own name for the trip, e.g. "Maa's trip"
     subscription: str = ""  # SNS subscription ARN for this trip's emails
@@ -51,6 +52,8 @@ def dump(rec: TripRecord) -> str:
                 "emails_sent": trip.emails_sent,
                 "run1": trip.run1,
                 "run2": trip.run2,
+                "dep1": _iso(trip.dep1),
+                "after1": trip.after1,
             },
             "reports": [
                 {"leg": r.leg, "at": r.at.isoformat(), "delay": r.delay_min, "station": r.station}
@@ -62,6 +65,7 @@ def dump(rec: TripRecord) -> str:
             "replay": rec.replay,
             "speed": rec.speed,
             "started": _iso(rec.started),
+            "created": _iso(rec.created),
             "summary": rec.summary,
             "label": rec.label,
             "subscription": rec.subscription,
@@ -94,6 +98,7 @@ def load(text: str) -> TripRecord:
         replay=d["replay"],
         speed=d["speed"],
         started=_dt(d["started"]),
+        created=_dt(d.get("created")),
         summary=d.get("summary", ""),
         label=d.get("label", ""),
         subscription=d.get("subscription", ""),
