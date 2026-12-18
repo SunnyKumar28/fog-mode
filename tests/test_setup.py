@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from fogmode.setup import IST, SetupError, boarding_options, change_options, plan_trip
+from fogmode.setup import (
+    IST,
+    SetupError,
+    boarding_options,
+    change_options,
+    later_trains,
+    plan_trip,
+)
 
 TT = json.loads((Path(__file__).parent / "fixtures/timetables_12556_19725.json").read_text())
 T1, T2 = TT["12556"], TT["19725"]
@@ -65,3 +72,14 @@ def test_trip_knows_when_you_board_and_where_train_1_goes_after_the_change():
     assert trip.dep1 == datetime(2026, 12, 17, 21, 25, tzinfo=IST)
     assert "Gorakhpur" in " ".join(trip.after1)
     assert "Kanpur Central" not in trip.after1
+
+
+def test_later_trains_run_on_the_day_and_leave_after_train_2():
+    between = json.loads((Path(__file__).parent / "fixtures/between_CNB_GKP.json").read_text())
+    trip = plan_trip(T1, T2, "NDLS", date(2026, 12, 17), "CNB").trip
+    later = later_trains(between, trip)
+    assert len(later) == 5
+    assert all(t["name"].split()[0] != "19725" for t in later)
+    times = [t["departs"] for t in later]
+    assert times[0] > "07:30"  # after train 2 on 18 Dec
+    assert times == sorted(times) or times[-1] < times[0]  # may wrap past midnight

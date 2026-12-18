@@ -21,7 +21,7 @@ from .cloud import AwsCloud, email_key
 from .engine import train1_so_far
 from .feed import ReplayFeed, trip_from_dict
 from .messages import HEADLINE, STATE_LABEL, trip_lines
-from .setup import SetupError, boarding_options, change_options, plan_trip
+from .setup import SetupError, boarding_options, change_options, later_trains, plan_trip
 from .store import TripRecord
 
 HERE = Path(__file__).parent
@@ -140,10 +140,20 @@ def create_trip(cloud, req: dict, now: datetime) -> dict:
             "Try the replay demo, or come back later."
         )
     try:
+        rec.next_trains = _later_trains(cloud, tt2, plan.trip)
         return _start(cloud, rec, email, now)
     except Exception:
         cloud.release_slot(rec.trip_id)
         raise
+
+
+def _later_trains(cloud, tt2: dict, trip) -> list[dict]:
+    """Backup trains for the alert email. A bonus: setup never fails over them."""
+    destination = tt2.get("data", tt2)["train"]["destination"]["code"]
+    try:
+        return later_trains(cloud.between(trip.junction, destination), trip)
+    except SetupError:
+        return []
 
 
 def create_demo(cloud, req: dict, now: datetime) -> dict:

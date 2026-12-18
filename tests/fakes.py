@@ -69,6 +69,9 @@ class FakeCloud:
             raise SetupError(f"We couldn't find train {train}.")
         return TIMETABLES[train]
 
+    def between(self, frm, to):
+        return json.loads((Path(__file__).parent / "fixtures/between_CNB_GKP.json").read_text())
+
     def subscribe(self, trip_id, email):
         # Like AwsCloud: a topic per trip, and the ARN doesn't contain the address.
         arn = f"arn:aws:sns:ap-south-1:1:fog-mode-{trip_id}:{len(self.trip_of) + 1}"

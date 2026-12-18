@@ -1,0 +1,675 @@
+{
+ "data": {
+  "from": {
+   "code": "CNB"
+  },
+  "to": {
+   "code": "GKP"
+  },
+  "trains": [
+   {
+    "train": {
+     "number": "22538",
+     "name": "Kushinagar SF Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "00:15",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15708",
+     "name": "Amrapali Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "00:30",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "12572",
+     "name": "Anand Vihar - Gorakhpur Humsafar Express",
+     "runDays": [
+      "mon",
+      "thu",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "00:55",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "12596",
+     "name": "Anand Vihar - Gorakhpur Humsafar Express",
+     "runDays": [
+      "tue",
+      "wed",
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "00:55",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "19037",
+     "name": "Avadh Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "01:45",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "15566",
+     "name": "Vaishali Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "02:30",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "12556",
+     "name": "Gorakhdham SF Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "03:10",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "20103",
+     "name": "Gorakhpur SF Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "03:30",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15068",
+     "name": "Gorakhpur Weekly Express",
+     "runDays": [
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "04:15",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15110",
+     "name": "Mathura - Chhapra Express",
+     "runDays": [
+      "mon",
+      "wed",
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "06:15",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15134",
+     "name": "Anand Vihar - Chhapra Amrit Bharat Express",
+     "runDays": [
+      "wed",
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "07:05",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "22921",
+     "name": "Bandra Terminus - Gorakhpur Antyodaya Express",
+     "runDays": [
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "07:10",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "19725",
+     "name": "Khatipura - Darbhanga Amrit Bharat Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "07:30",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "12592",
+     "name": "Gorakhpur SF Express",
+     "runDays": [
+      "mon"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "08:05",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "12512",
+     "name": "Gorakhpur Rapti Sagar SF Express",
+     "runDays": [
+      "tue",
+      "wed",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "08:05",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "12522",
+     "name": "Barauni Rapti Sagar Express",
+     "runDays": [
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "08:05",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "19623",
+     "name": "Madar - Darbhanga Amrit Bharat Express",
+     "runDays": [
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "08:05",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "19409",
+     "name": "Gorakhpur Express",
+     "runDays": [
+      "thu",
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "09:00",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "12598",
+     "name": "Mumbai CSMT - Gorakhpur Antyodaya Express",
+     "runDays": [
+      "wed"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "11:35",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15046",
+     "name": "Okha - Gorakhpur Express",
+     "runDays": [
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "11:35",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "15024",
+     "name": "Gorakhpur Express",
+     "runDays": [
+      "thu"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "11:35",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "22534",
+     "name": "Gorakhpur SF Express",
+     "runDays": [
+      "wed"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "11:35",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "15030",
+     "name": "Gorakhpur Weekly Express",
+     "runDays": [
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "11:45",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "19615",
+     "name": "Kamakhya Kavi Guru Express",
+     "runDays": [
+      "mon"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "11:45",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "11079",
+     "name": "Gorakhpur Express",
+     "runDays": [
+      "thu"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "13:05",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15066",
+     "name": "Gorakhpur Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "fri",
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "13:05",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15270",
+     "name": "Muzaffarpur Jan Sadharan Express",
+     "runDays": [
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "14:10",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "09111",
+     "name": "Gorakhpur Special Fare Special",
+     "runDays": [
+      "mon"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "16:20",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "15003",
+     "name": "Chauri Chaura Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "17:00",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "05542",
+     "name": "Darbhanga Special Fare Festival Special",
+     "runDays": [
+      "thu"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "17:05",
+     "day": 3
+    }
+   },
+   {
+    "train": {
+     "number": "02570",
+     "name": "Darbhanga Special Fare Clone Special",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "18:00",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "12566",
+     "name": "Bihar Sampark Kranti Express",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "18:15",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "11123",
+     "name": "Gwalior - Barauni Mail",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "19:00",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "14048",
+     "name": "Delhi - Sitamarhi Amrit Bharat Express",
+     "runDays": [
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "20:10",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "15558",
+     "name": "Anand Vihar - Darbhanga Amrit Bharat Express",
+     "runDays": [
+      "tue",
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "20:15",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "22412",
+     "name": "Arunachal AC SF Express",
+     "runDays": [
+      "thu",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "21:40",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "15706",
+     "name": "Delhi - Katihar Humsafar Express",
+     "runDays": [
+      "tue",
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "21:40",
+     "day": 1
+    }
+   },
+   {
+    "train": {
+     "number": "15086",
+     "name": "Bandra Terminus - Gorakhpur Amrit Bharat Express",
+     "runDays": [
+      "sat"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "22:45",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "22075",
+     "name": "Charlapalli - Gorakhpur Amrit Bharat Express",
+     "runDays": [
+      "fri"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "23:05",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "12590",
+     "name": "Gorakhpur SF Express",
+     "runDays": [
+      "thu"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "23:10",
+     "day": 2
+    }
+   },
+   {
+    "train": {
+     "number": "02564",
+     "name": "Barauni Special Fare Clone Special",
+     "runDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    },
+    "from": {
+     "code": "CNB",
+     "departure": "23:55",
+     "day": 1
+    }
+   }
+  ]
+ }
+}

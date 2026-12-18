@@ -149,3 +149,25 @@ def _number(tt: dict) -> str:
 
 def _name(tt: dict) -> str:
     return tt.get("data", tt)["train"]["name"]
+
+
+def later_trains(between: dict, trip: Trip, keep: int = 5) -> list[dict]:
+    """The next trains from the junction to train 2's destination after train 2,
+    on days they actually run. From RailRadar's /trains/between/{from}/{to}."""
+    found = []
+    for t in between.get("data", between).get("trains", []):
+        number, frm = t["train"]["number"], t["from"]
+        if number == trip.train2 or not frm.get("departure"):
+            continue
+        run_days = t["train"].get("runDays") or DAYS
+        day = frm.get("day") or 1
+        for k in range(2):  # the departure on train 2's day, or the day after
+            leaves = datetime.combine(trip.dep2.date() + timedelta(days=k), time(0), tzinfo=IST)
+            h, m = map(int, frm["departure"].split(":"))
+            leaves = leaves.replace(hour=h, minute=m)
+            start = leaves.date() - timedelta(days=day - 1)
+            if leaves > trip.dep2 and DAYS[start.weekday()] in run_days:
+                found.append((leaves, f"{number} {t['train']['name']}"))
+                break
+    found.sort()
+    return [{"departs": f"{leaves:%H:%M}", "name": name} for leaves, name in found[:keep]]

@@ -82,6 +82,11 @@ class LocalCloud:
             self.timetables[train] = LiveFeed(self.api_key())._get(f"/trains/{train}", {})
         return self.timetables[train]
 
+    def between(self, frm, to):
+        if self.live:
+            return LiveFeed(self.api_key())._get(f"/trains/between/{frm}/{to}", {})
+        return json.loads((ROOT / "tests/fixtures/between_CNB_GKP.json").read_text())
+
     def subscribe(self, trip_id, email):
         return f"local:{trip_id}"
 

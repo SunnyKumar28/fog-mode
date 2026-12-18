@@ -148,3 +148,11 @@ def test_status_says_waiting_when_train_1_has_not_reported():
     assert view["state"] == "NO_DATA"
     assert view["lines"] == []
     assert "No live report from 12556 yet" in view["headline"]
+
+
+def test_live_trip_gets_backup_trains_for_its_alert_email():
+    cloud = FakeCloud()
+    _, made = call(cloud, "POST", "/api/trips", TRIP)
+    later = load(cloud.saved[made["trip_id"]]).next_trains
+    assert len(later) == 5
+    assert all(set(t) == {"departs", "name"} for t in later)

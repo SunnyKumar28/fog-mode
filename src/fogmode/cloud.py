@@ -252,6 +252,21 @@ class AwsCloud:
         self.table.put_item(Item={"trip_id": key, "data": json.dumps(tt), "fetched": fetched})
         return tt
 
+    def between(self, frm: str, to: str) -> dict:
+        """Trains from one station to another, cached for a week."""
+        key = f"between#{frm}#{to}"
+        item = self.table.get_item(Key={"trip_id": key}).get("Item")
+        if item and datetime.now(UTC) - datetime.fromisoformat(item["fetched"]) < CACHE:
+            return json.loads(item["data"])
+        try:
+            data = self.live_feed()._get(f"/trains/between/{frm}/{to}", {})
+        except (OSError, http.client.HTTPException, ValueError) as err:
+            log.warning("RailRadar between %s %s failed: %s", frm, to, err)
+            raise SetupError(UNAVAILABLE) from err
+        fetched = datetime.now(UTC).isoformat()
+        self.table.put_item(Item={"trip_id": key, "data": json.dumps(data), "fetched": fetched})
+        return data
+
     def api_key(self) -> str:
         if self._api_key is None:
             param = self.ssm.get_parameter(Name=os.environ["API_KEY_PARAM"], WithDecryption=True)
