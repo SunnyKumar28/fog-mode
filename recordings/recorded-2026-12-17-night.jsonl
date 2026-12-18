@@ -7,3 +7,4 @@
 {"train": "12556", "at": "2026-12-18T06:26:35+05:30", "delay": 130.0, "station": "Patra"}
 {"train": "12560", "at": "2026-12-18T06:05:25+05:30", "delay": -5.0, "station": "Banaras"}
 {"train": "19725", "at": "2026-12-18T06:27:23+05:30", "delay": 76.0, "station": "Samhon"}
+{"train": "19725", "at": "2026-12-18T11:57:42+05:30", "delay": 32.0, "station": "Barabanki Jn"}
