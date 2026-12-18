@@ -28,6 +28,8 @@ class Trip:
     destination: str = ""  # where train 2 goes, e.g. "Gorakhpur"
     state: str = ON_TRACK  # state currently shown on the trip card
     emails_sent: list[str] = field(default_factory=list)  # states already emailed
+    run1: str = ""  # date train 1's run starts (YYYY-MM-DD); a train runs once a day
+    run2: str = ""  # same for train 2; "" means whichever run is current
 
 
 @dataclass

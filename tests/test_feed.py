@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from fogmode import feed
-from fogmode.feed import LiveFeed, ReplayFeed, find_junctions, parse_live
+from fogmode.feed import LiveFeed, ReplayFeed, parse_live
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "live_12919.json").read_text())
 
@@ -39,23 +39,6 @@ def test_parse_live_ignores_a_run_that_has_not_started():
         }
     }
     assert parse_live(not_started, leg=1) is None
-
-
-def test_find_junctions_returns_shared_halts_in_order():
-    route1 = [{"stationCode": c} for c in ["NDLS", "GZB", "ALJN", "CNB", "LKO"]]
-    route2 = [{"stationCode": c} for c in ["CNB", "LKO", "GKP"]]
-    assert find_junctions(route1, route2) == ["CNB", "LKO"]
-
-
-def test_find_junctions_skips_non_halts_and_endpoints():
-    route1 = [
-        {"stationCode": "NDLS"},
-        {"stationCode": "GZB", "isHalt": False},
-        {"stationCode": "CNB"},
-    ]
-    route2 = [{"stationCode": "GZB"}, {"stationCode": "CNB"}, {"stationCode": "NDLS"}]
-    # GZB: train 1 doesn't stop. NDLS: where train 1 starts and train 2 ends.
-    assert find_junctions(route1, route2) == ["CNB"]
 
 
 # --- live feed --------------------------------------------------------------
@@ -141,3 +124,15 @@ def test_replay_feed_loads_the_trip():
     assert replay.trip.junction == "CNB"
     assert replay.trip.transfer_min == 26
     assert replay.simulated is True
+
+
+def test_live_feed_asks_for_the_trips_own_run(monkeypatch):
+    urls = []
+
+    def fake_urlopen(request, timeout):
+        urls.append(request.full_url)
+        raise urllib.error.URLError("offline")
+
+    monkeypatch.setattr(feed.urllib.request, "urlopen", fake_urlopen)
+    LiveFeed("rg_test").latest("19725", leg=2, now=datetime.now(), run="2026-12-17")
+    assert urls == ["https://api.railradar.in/v1/trains/19725/live?date=2026-12-17"]

@@ -18,9 +18,9 @@ def run_check(trip: Trip, reports: list[Report], feed, now: datetime) -> Assessm
     `reports` is the trip's history; new readings are appended to it.
     `feed` is a LiveFeed or a ReplayFeed.
     """
-    fetched = [feed.latest(trip.train1, 1, now)]
+    fetched = [feed.latest(trip.train1, 1, now, trip.run1)]
     if trip.dep2 - now <= timedelta(minutes=TRAIN2_WINDOW_MIN):
-        fetched.append(feed.latest(trip.train2, 2, now))
+        fetched.append(feed.latest(trip.train2, 2, now, trip.run2))
 
     known = {(r.leg, r.at) for r in reports}
     for report in fetched:

@@ -42,6 +42,8 @@ def dump(rec: TripRecord) -> str:
                 "transfer_min": trip.transfer_min,
                 "state": trip.state,
                 "emails_sent": trip.emails_sent,
+                "run1": trip.run1,
+                "run2": trip.run2,
             },
             "reports": [
                 {"leg": r.leg, "at": r.at.isoformat(), "delay": r.delay_min, "station": r.station}

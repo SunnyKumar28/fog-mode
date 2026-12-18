@@ -1,0 +1,560 @@
+{
+ "12556": {
+  "train": {
+   "number": "12556",
+   "name": "Gorakhdham SF Express",
+   "runDays": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "destination": {
+    "code": "GKP",
+    "name": "Gorakhpur Jn"
+   }
+  },
+  "route": [
+   {
+    "station": {
+     "code": "BTI",
+     "name": "Bathinda"
+    },
+    "isHalt": true,
+    "arrival": null,
+    "arrivalDay": null,
+    "departure": "14:15",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "SSA",
+     "name": "Sirsa"
+    },
+    "isHalt": true,
+    "arrival": "15:20",
+    "arrivalDay": 1,
+    "departure": "15:25",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "BHT",
+     "name": "Bhattu"
+    },
+    "isHalt": true,
+    "arrival": "15:51",
+    "arrivalDay": 1,
+    "departure": "15:53",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "ADR",
+     "name": "Mandi Adampur"
+    },
+    "isHalt": true,
+    "arrival": "16:07",
+    "arrivalDay": 1,
+    "departure": "16:09",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "HSR",
+     "name": "Hisar"
+    },
+    "isHalt": true,
+    "arrival": "16:35",
+    "arrivalDay": 1,
+    "departure": "16:40",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "BNW",
+     "name": "Bhiwani Jn"
+    },
+    "isHalt": true,
+    "arrival": "17:40",
+    "arrivalDay": 1,
+    "departure": "18:05",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "KLNK",
+     "name": "Kalanaur Kalan"
+    },
+    "isHalt": true,
+    "arrival": "18:31",
+    "arrivalDay": 1,
+    "departure": "18:33",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "ROK",
+     "name": "Rohtak Jn"
+    },
+    "isHalt": true,
+    "arrival": "19:33",
+    "arrivalDay": 1,
+    "departure": "19:35",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "BGZ",
+     "name": "Bahadurgarh"
+    },
+    "isHalt": true,
+    "arrival": "20:03",
+    "arrivalDay": 1,
+    "departure": "20:05",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "NNO",
+     "name": "Nangloi"
+    },
+    "isHalt": true,
+    "arrival": "20:16",
+    "arrivalDay": 1,
+    "departure": "20:18",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "SSB",
+     "name": "Shakurbasti"
+    },
+    "isHalt": true,
+    "arrival": "20:26",
+    "arrivalDay": 1,
+    "departure": "20:28",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "NDLS",
+     "name": "New Delhi"
+    },
+    "isHalt": true,
+    "arrival": "21:10",
+    "arrivalDay": 1,
+    "departure": "21:25",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "CNB",
+     "name": "Kanpur Central"
+    },
+    "isHalt": true,
+    "arrival": "03:00",
+    "arrivalDay": 2,
+    "departure": "03:10",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "ON",
+     "name": "Unnao Jn"
+    },
+    "isHalt": true,
+    "arrival": "03:36",
+    "arrivalDay": 2,
+    "departure": "03:38",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "LKO",
+     "name": "Lucknow Charbagh"
+    },
+    "isHalt": true,
+    "arrival": "04:50",
+    "arrivalDay": 2,
+    "departure": "05:00",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BBK",
+     "name": "Barabanki Jn"
+    },
+    "isHalt": true,
+    "arrival": "05:48",
+    "arrivalDay": 2,
+    "departure": "05:50",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "GD",
+     "name": "Gonda Jn"
+    },
+    "isHalt": true,
+    "arrival": "07:00",
+    "arrivalDay": 2,
+    "departure": "07:05",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "MUR",
+     "name": "Mankapur Jn"
+    },
+    "isHalt": true,
+    "arrival": "07:27",
+    "arrivalDay": 2,
+    "departure": "07:29",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BV",
+     "name": "Babhnan"
+    },
+    "isHalt": true,
+    "arrival": "07:53",
+    "arrivalDay": 2,
+    "departure": "07:55",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BST",
+     "name": "Basti"
+    },
+    "isHalt": true,
+    "arrival": "08:19",
+    "arrivalDay": 2,
+    "departure": "08:22",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "KLD",
+     "name": "Khalilabad"
+    },
+    "isHalt": true,
+    "arrival": "08:42",
+    "arrivalDay": 2,
+    "departure": "08:44",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "GKP",
+     "name": "Gorakhpur Jn"
+    },
+    "isHalt": true,
+    "arrival": "10:00",
+    "arrivalDay": 2,
+    "departure": null,
+    "departureDay": null
+   }
+  ]
+ },
+ "19725": {
+  "train": {
+   "number": "19725",
+   "name": "Khatipura - Darbhanga Amrit Bharat Express",
+   "runDays": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "sat",
+    "sun"
+   ],
+   "destination": {
+    "code": "DBG",
+    "name": "Darbhanga Jn"
+   }
+  },
+  "route": [
+   {
+    "station": {
+     "code": "KWP",
+     "name": "Khatipura"
+    },
+    "isHalt": true,
+    "arrival": null,
+    "arrivalDay": null,
+    "departure": "22:30",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "DO",
+     "name": "Dausa Jn"
+    },
+    "isHalt": true,
+    "arrival": "22:58",
+    "arrivalDay": 1,
+    "departure": "23:00",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "BKI",
+     "name": "Bandikui Jn"
+    },
+    "isHalt": true,
+    "arrival": "23:28",
+    "arrivalDay": 1,
+    "departure": "23:30",
+    "departureDay": 1
+   },
+   {
+    "station": {
+     "code": "MURD",
+     "name": "Mandawar M Road"
+    },
+    "isHalt": true,
+    "arrival": "00:10",
+    "arrivalDay": 2,
+    "departure": "00:12",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BTE",
+     "name": "Bharatpur Jn"
+    },
+    "isHalt": true,
+    "arrival": "01:00",
+    "arrivalDay": 2,
+    "departure": "01:05",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "IDH",
+     "name": "Idgah Agra Jn"
+    },
+    "isHalt": true,
+    "arrival": "01:50",
+    "arrivalDay": 2,
+    "departure": "01:55",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "TDL",
+     "name": "Tundla Jn"
+    },
+    "isHalt": true,
+    "arrival": "03:20",
+    "arrivalDay": 2,
+    "departure": "03:25",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "ETW",
+     "name": "Etawah Jn"
+    },
+    "isHalt": true,
+    "arrival": "04:28",
+    "arrivalDay": 2,
+    "departure": "04:30",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "CNB",
+     "name": "Kanpur Central"
+    },
+    "isHalt": true,
+    "arrival": "07:25",
+    "arrivalDay": 2,
+    "departure": "07:30",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "ON",
+     "name": "Unnao Jn"
+    },
+    "isHalt": true,
+    "arrival": "08:06",
+    "arrivalDay": 2,
+    "departure": "08:08",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "ASH",
+     "name": "Aishbagh"
+    },
+    "isHalt": true,
+    "arrival": "10:00",
+    "arrivalDay": 2,
+    "departure": "10:10",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "GTNR",
+     "name": "Gomti Nagar"
+    },
+    "isHalt": true,
+    "arrival": "10:39",
+    "arrivalDay": 2,
+    "departure": "10:41",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BBK",
+     "name": "Barabanki Jn"
+    },
+    "isHalt": true,
+    "arrival": "11:16",
+    "arrivalDay": 2,
+    "departure": "11:18",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "GD",
+     "name": "Gonda Jn"
+    },
+    "isHalt": true,
+    "arrival": "12:35",
+    "arrivalDay": 2,
+    "departure": "12:37",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "GKP",
+     "name": "Gorakhpur Jn"
+    },
+    "isHalt": true,
+    "arrival": "15:45",
+    "arrivalDay": 2,
+    "departure": "15:55",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "CPJ",
+     "name": "Kaptanganj Jn"
+    },
+    "isHalt": true,
+    "arrival": "16:35",
+    "arrivalDay": 2,
+    "departure": "16:40",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BUG",
+     "name": "Bagaha"
+    },
+    "isHalt": true,
+    "arrival": "18:04",
+    "arrivalDay": 2,
+    "departure": "18:06",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "NKE",
+     "name": "Narkatiaganj Jn"
+    },
+    "isHalt": true,
+    "arrival": "18:50",
+    "arrivalDay": 2,
+    "departure": "19:00",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "STF",
+     "name": "Sikta"
+    },
+    "isHalt": true,
+    "arrival": "19:23",
+    "arrivalDay": 2,
+    "departure": "19:25",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "RXL",
+     "name": "Raxaul Jn"
+    },
+    "isHalt": true,
+    "arrival": "19:55",
+    "arrivalDay": 2,
+    "departure": "20:00",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "BGU",
+     "name": "Bairagnia"
+    },
+    "isHalt": true,
+    "arrival": "21:18",
+    "arrivalDay": 2,
+    "departure": "21:20",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "SMI",
+     "name": "Sitamarhi Jn"
+    },
+    "isHalt": true,
+    "arrival": "22:10",
+    "arrivalDay": 2,
+    "departure": "22:15",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "JNR",
+     "name": "Janakpur Road"
+    },
+    "isHalt": true,
+    "arrival": "22:56",
+    "arrivalDay": 2,
+    "departure": "22:58",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "KML",
+     "name": "Kamtaul"
+    },
+    "isHalt": true,
+    "arrival": "23:48",
+    "arrivalDay": 2,
+    "departure": "23:50",
+    "departureDay": 2
+   },
+   {
+    "station": {
+     "code": "DBG",
+     "name": "Darbhanga Jn"
+    },
+    "isHalt": true,
+    "arrival": "00:55",
+    "arrivalDay": 3,
+    "departure": null,
+    "departureDay": null
+   }
+  ]
+ }
+}

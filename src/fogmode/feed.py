@@ -47,17 +47,6 @@ def parse_live(payload: dict, leg: int) -> Report | None:
     )
 
 
-def find_junctions(route1: list[dict], route2: list[dict]) -> list[str]:
-    """Stations where train 1 stops and train 2 also stops: the possible changes.
-
-    Leaves out where train 1 starts and where train 2 ends, since you cannot
-    change trains there.
-    """
-    halts2 = [s["stationCode"] for s in route2 if s.get("isHalt", True)][:-1]
-    halts1 = [s["stationCode"] for s in route1 if s.get("isHalt", True)][1:]
-    return [code for code in halts1 if code in halts2]
-
-
 # --- live -------------------------------------------------------------------
 
 
@@ -66,9 +55,10 @@ class LiveFeed:
         self.api_key = api_key
         self.timeout = timeout
 
-    def latest(self, train: str, leg: int, now: datetime) -> Report | None:
+    def latest(self, train: str, leg: int, now: datetime, run: str = "") -> Report | None:
+        """The newest report for `train`; `run` (YYYY-MM-DD) picks which day's run."""
         try:
-            return parse_live(self.train_live(train), leg)
+            return parse_live(self.train_live(train, run or None), leg)
         except (urllib.error.URLError, TimeoutError, ValueError) as err:
             # No report means the engine treats the data as stale; it never guesses.
             log.warning("RailRadar live fetch failed for %s: %s", train, err)
@@ -119,7 +109,7 @@ class ReplayFeed:
     def load(cls, path: str | Path) -> "ReplayFeed":
         return cls(json.loads(Path(path).read_text()))
 
-    def latest(self, train: str, leg: int, now: datetime) -> Report | None:
+    def latest(self, train: str, leg: int, now: datetime, run: str = "") -> Report | None:
         seen = [r for r in self.reports if r.leg == leg and r.at <= now]
         return seen[-1] if seen else None
 
@@ -134,4 +124,6 @@ def trip_from_dict(d: dict) -> Trip:
         transfer_min=float(d.get("transfer_min", 20)),
         junction_name=d.get("junction_name", ""),
         destination=d.get("destination", ""),
+        run1=d.get("run1", ""),
+        run2=d.get("run2", ""),
     )
