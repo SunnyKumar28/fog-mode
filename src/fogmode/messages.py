@@ -69,10 +69,13 @@ def alert_email(
             f"Train {trip.train1} was {latest.delay_min:.0f} min late{where} {_ago(ago)}, "
             f"and we expect it about {result.delay1_min:.0f} min late at {junction}."
         )
-    train2 = (
-        "on time so far" if result.delay2_min == 0 else f"running {result.delay2_min:.0f} min late"
-    )
-    lines.append(f"Train {trip.train2} leaves {junction} at {trip.dep2:%H:%M} and is {train2}.")
+    leaves = f"Train {trip.train2} leaves {junction} at {trip.dep2:%H:%M}"
+    if result.delay2_min:
+        lines.append(f"{leaves} and is running {result.delay2_min:.0f} min late.")
+    elif result.check_train2:
+        lines.append(f"{leaves} and is on time so far.")
+    else:  # not fetched yet, so "on time" would be a guess
+        lines.append(f"{leaves}. We start checking it 2 hours before it leaves.")
     lines.append(f"You need about {trip.transfer_min:.0f} min to change platforms.")
     lines.append(f"Margin: {result.margin_min:+.0f} min (±{result.range_min:.0f}).")
 
@@ -90,7 +93,8 @@ def _ago(minutes: float) -> str:
 
 
 def _train_option(t: dict) -> str:
-    delay = t.get("delay", 0)
-    status = "on time" if not delay else f"running {delay} min late"
     name = f" {t['name']}" if t.get("name") else ""
+    if "delay" not in t:  # timetable only: no live status to report
+        return f"{t['departs']}{name}"
+    status = "on time" if not t["delay"] else f"running {t['delay']} min late"
     return f"{t['departs']}{name} ({status})"

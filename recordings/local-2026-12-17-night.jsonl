@@ -1,0 +1,152 @@
+{"train": "12556", "at": "2026-12-17T21:22:39+05:30", "delay": 97.0, "station": "Kharawar"}
+{"train": "12560", "at": "2026-12-17T21:21:54+05:30", "delay": 8.0, "station": "Wair"}
+{"train": "19725", "at": "2026-12-17T21:22:59+05:30", "delay": 324.0, "station": "Gorakhpur Cantt"}
+{"train": "12556", "at": "2026-12-17T21:37:41+05:30", "delay": 97.0, "station": "Asaudah"}
+{"train": "12560", "at": "2026-12-17T21:36:53+05:30", "delay": 8.0, "station": "Sikandarpur"}
+{"train": "19725", "at": "2026-12-17T21:37:05+05:30", "delay": 315.0, "station": "Gorakhpur Cantt"}
+{"train": "12556", "at": "2026-12-17T21:53:14+05:30", "delay": 105.0, "station": "Bahadurgarh"}
+{"train": "12560", "at": "2026-12-17T21:53:19+05:30", "delay": 33.0, "station": "Somna"}
+{"train": "19725", "at": "2026-12-17T21:53:18+05:30", "delay": 324.0, "station": "Gorakhpur Cantt"}
+{"train": "12556", "at": "2026-12-17T22:07:15+05:30", "delay": 105.0, "station": "Nangloi"}
+{"train": "12560", "at": "2026-12-17T22:08:10+05:30", "delay": 8.0, "station": "Mandrak"}
+{"train": "19725", "at": "2026-12-17T22:07:30+05:30", "delay": 315.0, "station": "Gorakhpur Cantt"}
+{"train": "12556", "at": "2026-12-17T22:22:46+05:30", "delay": 102.0, "station": "Shakurbasti"}
+{"train": "12560", "at": "2026-12-17T22:23:01+05:30", "delay": 21.0, "station": "Pora"}
+{"train": "19725", "at": "2026-12-17T22:22:33+05:30", "delay": 315.0, "station": "Gorakhpur Cantt"}
+{"train": "12556", "at": "2026-12-17T22:45:02+05:30", "delay": 121.0, "station": "Delhi Kishan Ganj"}
+{"train": "12560", "at": "2026-12-17T22:45:37+05:30", "delay": 8.0, "station": "Mitawali"}
+{"train": "19725", "at": "2026-12-17T22:45:49+05:30", "delay": 324.0, "station": "Gorakhpur Cantt"}
+{"train": "12556", "at": "2026-12-17T22:59:57+05:30", "delay": 106.0, "station": "Sadar Bazar"}
+{"train": "12560", "at": "2026-12-17T23:00:48+05:30", "delay": 18.0, "station": "Makkhanpur"}
+{"train": "19725", "at": "2026-12-17T23:01:01+05:30", "delay": 14.0, "station": "Banskho"}
+{"train": "12556", "at": "2026-12-17T23:15:51+05:30", "delay": 125.0, "station": "New Delhi"}
+{"train": "12560", "at": "2026-12-17T23:15:55+05:30", "delay": 19.0, "station": "Kaurara"}
+{"train": "19725", "at": "2026-12-17T23:15:42+05:30", "delay": 12.0, "station": "Dausa Jn"}
+{"train": "12556", "at": "2026-12-17T23:31:06+05:30", "delay": 140.0, "station": "New Delhi"}
+{"train": "12560", "at": "2026-12-17T23:31:06+05:30", "delay": 14.0, "station": "Jaswantnagar"}
+{"train": "19725", "at": "2026-12-17T23:30:43+05:30", "delay": 19.0, "station": "Bhankari"}
+{"train": "12556", "at": "2026-12-17T23:46:04+05:30", "delay": 134.0, "station": "Mandawali Chander Vihar Halt"}
+{"train": "12560", "at": "2026-12-17T23:45:52+05:30", "delay": 13.0, "station": "Sarai Bhopat"}
+{"train": "19725", "at": "2026-12-17T23:45:45+05:30", "delay": 13.0, "station": "Bandikui Jn"}
+{"train": "12556", "at": "2026-12-17T23:49:45+05:30", "delay": 134.0, "station": "Mandawali Chander Vihar Halt"}
+{"train": "12560", "at": "2026-12-17T23:49:54+05:30", "delay": 8.0, "station": "Etawah Jn"}
+{"train": "19725", "at": "2026-12-17T23:49:29+05:30", "delay": 13.0, "station": "Bandikui Jn"}
+{"train": "12556", "at": "2026-12-18T00:04:48+05:30", "delay": 130.0, "station": "Delhi Shahdara B Panel"}
+{"train": "12560", "at": "2026-12-18T00:04:55+05:30", "delay": 8.0, "station": "Ekdil"}
+{"train": "19725", "at": "2026-12-18T00:04:14+05:30", "delay": 417.0, "station": "Unaula"}
+{"train": "12556", "at": "2026-12-18T00:20:06+05:30", "delay": 156.0, "station": "Sahibabad"}
+{"train": "12560", "at": "2026-12-18T00:19:24+05:30", "delay": 8.0, "station": "Pata"}
+{"train": "19725", "at": "2026-12-18T00:19:43+05:30", "delay": 416.0, "station": "Unaula"}
+{"train": "12556", "at": "2026-12-18T00:35:10+05:30", "delay": 157.0, "station": "Sahibabad"}
+{"train": "12560", "at": "2026-12-18T00:34:51+05:30", "delay": 8.0, "station": "Para Jani Halt"}
+{"train": "19725", "at": "2026-12-18T00:34:45+05:30", "delay": 509.0, "station": "Unaula"}
+{"train": "12556", "at": "2026-12-18T00:49:58+05:30", "delay": 157.0, "station": "Sahibabad"}
+{"train": "12560", "at": "2026-12-18T00:49:54+05:30", "delay": 8.0, "station": "Patra"}
+{"train": "19725", "at": "2026-12-18T00:50:00+05:30", "delay": 417.0, "station": "Unaula"}
+{"train": "12556", "at": "2026-12-18T01:04:42+05:30", "delay": 189.0, "station": "Ghaziabad"}
+{"train": "12560", "at": "2026-12-18T01:04:58+05:30", "delay": 12.0, "station": "Bhaupur"}
+{"train": "19725", "at": "2026-12-18T01:04:59+05:30", "delay": 17.0, "station": "Paprera"}
+{"train": "12556", "at": "2026-12-18T01:20:10+05:30", "delay": 200.0, "station": "Boraki"}
+{"train": "12560", "at": "2026-12-18T01:19:51+05:30", "delay": 8.0, "station": "Kanpur Goods Marshal"}
+{"train": "19725", "at": "2026-12-18T01:20:05+05:30", "delay": 18.0, "station": "Bharatpur Jn"}
+{"train": "12556", "at": "2026-12-18T01:35:25+05:30", "delay": 195.0, "station": "Chola"}
+{"train": "12560", "at": "2026-12-18T01:34:25+05:30", "delay": 23.0, "station": "Kanpur Central"}
+{"train": "19725", "at": "2026-12-18T01:35:11+05:30", "delay": 25.0, "station": "Noh Bachhamdi"}
+{"train": "12556", "at": "2026-12-18T01:50:28+05:30", "delay": 199.0, "station": "Khurja Jn"}
+{"train": "12560", "at": "2026-12-18T01:50:05+05:30", "delay": 35.0, "station": "Kanpur Central"}
+{"train": "19725", "at": "2026-12-18T01:50:33+05:30", "delay": 30.0, "station": "Chiksana"}
+{"train": "12556", "at": "2026-12-18T02:05:30+05:30", "delay": 190.0, "station": "Kulwa"}
+{"train": "12560", "at": "2026-12-18T02:05:02+05:30", "delay": 48.0, "station": "Chandari"}
+{"train": "19725", "at": "2026-12-18T02:05:31+05:30", "delay": 23.0, "station": "Chiksana"}
+{"train": "12556", "at": "2026-12-18T02:20:13+05:30", "delay": 196.0, "station": "Aligarh Jn"}
+{"train": "12560", "at": "2026-12-18T02:20:17+05:30", "delay": 53.0, "station": "Prempur"}
+{"train": "19725", "at": "2026-12-18T02:20:35+05:30", "delay": 37.0, "station": "Bichpuri"}
+{"train": "12556", "at": "2026-12-18T02:34:53+05:30", "delay": 193.0, "station": "Sasni"}
+{"train": "12560", "at": "2026-12-18T02:35:12+05:30", "delay": 53.0, "station": "Bindki Road"}
+{"train": "19725", "at": "2026-12-18T02:35:40+05:30", "delay": 35.0, "station": "Idgah Agra Jn"}
+{"train": "12556", "at": "2026-12-18T02:50:01+05:30", "delay": 130.0, "station": "Chamrola"}
+{"train": "12560", "at": "2026-12-18T02:50:06+05:30", "delay": 53.0, "station": "Kurasti Kalan"}
+{"train": "19725", "at": "2026-12-18T02:50:45+05:30", "delay": 48.0, "station": "Agra Fort"}
+{"train": "12556", "at": "2026-12-18T03:05:46+05:30", "delay": 133.0, "station": "Mitawali"}
+{"train": "12560", "at": "2026-12-18T03:05:04+05:30", "delay": 53.0, "station": "Sath Naraini"}
+{"train": "19725", "at": "2026-12-18T03:05:22+05:30", "delay": 21.0, "station": "Kuberpur Jn"}
+{"train": "12556", "at": "2026-12-18T03:20:05+05:30", "delay": 184.0, "station": "Hirangaon"}
+{"train": "12560", "at": "2026-12-18T03:20:01+05:30", "delay": 53.0, "station": "Katoghan"}
+{"train": "19725", "at": "2026-12-18T03:20:50+05:30", "delay": -6.0, "station": "Tundla Jn"}
+{"train": "12556", "at": "2026-12-18T03:35:09+05:30", "delay": 193.0, "station": "Firozabad"}
+{"train": "12560", "at": "2026-12-18T03:34:59+05:30", "delay": 53.0, "station": "Bidanpur"}
+{"train": "19725", "at": "2026-12-18T03:35:26+05:30", "delay": -6.0, "station": "Tundla Jn"}
+{"train": "12556", "at": "2026-12-18T03:50:56+05:30", "delay": 203.0, "station": "Makkhanpur"}
+{"train": "12560", "at": "2026-12-18T03:50:08+05:30", "delay": 53.0, "station": "Bamhrauli"}
+{"train": "19725", "at": "2026-12-18T03:50:39+05:30", "delay": 14.0, "station": "Firozabad"}
+{"train": "12556", "at": "2026-12-18T04:05:52+05:30", "delay": 198.0, "station": "Bhadan"}
+{"train": "12560", "at": "2026-12-18T04:04:34+05:30", "delay": 17.0, "station": "Prayagraj Jn"}
+{"train": "19725", "at": "2026-12-18T04:04:47+05:30", "delay": 13.0, "station": "Firozabad"}
+{"train": "12556", "at": "2026-12-18T04:20:40+05:30", "delay": 197.0, "station": "Jaswantnagar"}
+{"train": "12560", "at": "2026-12-18T04:20:13+05:30", "delay": 21.0, "station": "Prayagraj Jn"}
+{"train": "19725", "at": "2026-12-18T04:20:41+05:30", "delay": 32.0, "station": "Shikohabad Jn"}
+{"train": "12556", "at": "2026-12-18T04:35:57+05:30", "delay": 197.0, "station": "Sarai Bhopat"}
+{"train": "12560", "at": "2026-12-18T04:35:44+05:30", "delay": 29.0, "station": "Jhusi"}
+{"train": "19725", "at": "2026-12-18T04:35:47+05:30", "delay": 31.0, "station": "Bhadan"}
+{"train": "12556", "at": "2026-12-18T04:51:04+05:30", "delay": 217.0, "station": "Etawah Jn"}
+{"train": "12560", "at": "2026-12-18T04:50:59+05:30", "delay": 21.0, "station": "Saidabad"}
+{"train": "19725", "at": "2026-12-18T04:51:08+05:30", "delay": 35.0, "station": "Balrai"}
+{"train": "12556", "at": "2026-12-18T05:06:08+05:30", "delay": 225.0, "station": "Ekdil"}
+{"train": "12560", "at": "2026-12-18T05:06:10+05:30", "delay": 20.0, "station": "Atraura"}
+{"train": "19725", "at": "2026-12-18T05:06:09+05:30", "delay": 39.0, "station": "Sarai Bhopat"}
+{"train": "12556", "at": "2026-12-18T05:20:44+05:30", "delay": 130.0, "station": "Bharthana"}
+{"train": "12560", "at": "2026-12-18T05:21:15+05:30", "delay": 19.0, "station": "Gyanpur Road"}
+{"train": "19725", "at": "2026-12-18T05:21:13+05:30", "delay": 39.0, "station": "Sarai Bhopat"}
+{"train": "12556", "at": "2026-12-18T05:35:54+05:30", "delay": 236.0, "station": "Ghasara Halt"}
+{"train": "12560", "at": "2026-12-18T05:36:18+05:30", "delay": 9.0, "station": "Katka"}
+{"train": "19725", "at": "2026-12-18T05:36:04+05:30", "delay": 62.0, "station": "Sarai Bhopat"}
+{"train": "12556", "at": "2026-12-18T05:51:08+05:30", "delay": 236.0, "station": "Pata"}
+{"train": "12560", "at": "2026-12-18T05:51:10+05:30", "delay": 17.0, "station": "Baherwa Halt"}
+{"train": "19725", "at": "2026-12-18T05:51:02+05:30", "delay": 79.0, "station": "Etawah Jn"}
+{"train": "12556", "at": "2026-12-18T06:06:07+05:30", "delay": 247.0, "station": "Phaphund"}
+{"train": "12560", "at": "2026-12-18T06:05:41+05:30", "delay": -6.0, "station": "Bhulanpur"}
+{"train": "19725", "at": "2026-12-18T06:06:18+05:30", "delay": 78.0, "station": "Ekdil"}
+{"train": "12556", "at": "2026-12-18T06:21:19+05:30", "delay": 241.0, "station": "Ambiapur"}
+{"train": "12560", "at": "2026-12-18T06:05:25+05:30", "delay": -5.0, "station": "Banaras"}
+{"train": "19725", "at": "2026-12-18T06:21:09+05:30", "delay": 78.0, "station": "Bharthana"}
+{"train": "12556", "at": "2026-12-18T06:36:24+05:30", "delay": 232.0, "station": "Bhaupur"}
+{"train": "19725", "at": "2026-12-18T06:35:47+05:30", "delay": 78.0, "station": "Samhon"}
+{"train": "12556", "at": "2026-12-18T06:51:25+05:30", "delay": 133.0, "station": "Govindpuri"}
+{"train": "19725", "at": "2026-12-18T06:51:33+05:30", "delay": 87.0, "station": "Achalda"}
+{"train": "12556", "at": "2026-12-18T07:06:36+05:30", "delay": 238.0, "station": "Kanpur Central"}
+{"train": "19725", "at": "2026-12-18T07:06:38+05:30", "delay": 84.0, "station": "Pata"}
+{"train": "12556", "at": "2026-12-18T07:21:34+05:30", "delay": 245.0, "station": "Kanpur Bge L Bk"}
+{"train": "19725", "at": "2026-12-18T07:20:29+05:30", "delay": 71.0, "station": "Jhinjhak"}
+{"train": "12556", "at": "2026-12-18T07:36:20+05:30", "delay": 238.0, "station": "Unnao Jn"}
+{"train": "19725", "at": "2026-12-18T07:36:35+05:30", "delay": 53.0, "station": "Maitha"}
+{"train": "12556", "at": "2026-12-18T07:51:43+05:30", "delay": 229.0, "station": "Ajgain"}
+{"train": "19725", "at": "2026-12-18T07:51:42+05:30", "delay": 51.0, "station": "Bhaupur"}
+{"train": "12556", "at": "2026-12-18T08:06:29+05:30", "delay": 227.0, "station": "Harauni"}
+{"train": "19725", "at": "2026-12-18T08:06:49+05:30", "delay": 53.0, "station": "Panki Dham"}
+{"train": "12556", "at": "2026-12-18T08:21:47+05:30", "delay": 232.0, "station": "Piparsand"}
+{"train": "19725", "at": "2026-12-18T08:21:45+05:30", "delay": 57.0, "station": "Kanpur Goods Marshal"}
+{"train": "12556", "at": "2026-12-18T08:36:37+05:30", "delay": 234.0, "station": "Manak Nagar"}
+{"train": "19725", "at": "2026-12-18T08:36:49+05:30", "delay": 61.0, "station": "Kanpur Central"}
+{"train": "12556", "at": "2026-12-18T08:51:48+05:30", "delay": 245.0, "station": "Lko Alambagh W Cabin"}
+{"train": "19725", "at": "2026-12-18T08:51:40+05:30", "delay": 77.0, "station": "Kanpur Central"}
+{"train": "12556", "at": "2026-12-18T09:06:49+05:30", "delay": 248.0, "station": "Lucknow Charbagh"}
+{"train": "19725", "at": "2026-12-18T09:06:56+05:30", "delay": 59.0, "station": "Unnao Jn"}
+{"train": "12556", "at": "2026-12-18T09:22:03+05:30", "delay": 254.0, "station": "Dilkusha Cabin"}
+{"train": "19725", "at": "2026-12-18T09:21:59+05:30", "delay": 53.0, "station": "Sonik"}
+{"train": "12556", "at": "2026-12-18T09:37:07+05:30", "delay": 243.0, "station": "Jugaur"}
+{"train": "19725", "at": "2026-12-18T09:37:10+05:30", "delay": 24.0, "station": "Harauni"}
+{"train": "12556", "at": "2026-12-18T09:52:07+05:30", "delay": 254.0, "station": "Safedabad"}
+{"train": "19725", "at": "2026-12-18T09:52:10+05:30", "delay": 21.0, "station": "Piparsand"}
+{"train": "12556", "at": "2026-12-18T10:06:47+05:30", "delay": 255.0, "station": "Barabanki Jn"}
+{"train": "19725", "at": "2026-12-18T10:07:16+05:30", "delay": 14.0, "station": "Manak Nagar"}
+{"train": "12556", "at": "2026-12-18T10:21:58+05:30", "delay": 257.0, "station": "Bindaura"}
+{"train": "19725", "at": "2026-12-18T10:21:55+05:30", "delay": 20.0, "station": "Aishbagh"}
+{"train": "12556", "at": "2026-12-18T10:36:51+05:30", "delay": 252.0, "station": "Jarwal Road"}
+{"train": "19725", "at": "2026-12-18T10:37:18+05:30", "delay": 21.0, "station": "Aishbagh"}
+{"train": "12556", "at": "2026-12-18T10:52:07+05:30", "delay": 246.0, "station": "Maijapur"}
+{"train": "19725", "at": "2026-12-18T10:52:19+05:30", "delay": 30.0, "station": "Daliganj Jn"}
+{"train": "19725", "at": "2026-12-18T11:07:28+05:30", "delay": 25.0, "station": "Gomti Nagar"}
+{"train": "19725", "at": "2026-12-18T11:21:48+05:30", "delay": 34.0, "station": "Malhour"}
+{"train": "19725", "at": "2026-12-18T11:36:42+05:30", "delay": 25.0, "station": "Safedabad"}
+{"train": "19725", "at": "2026-12-18T11:52:04+05:30", "delay": 33.0, "station": "Barabanki Jn"}
+{"train": "19725", "at": "2026-12-18T12:07:38+05:30", "delay": 32.0, "station": "Bindaura"}

@@ -86,6 +86,24 @@ def test_alert_email_says_why_and_what_to_do():
     assert "not affiliated with Indian Railways" in body
 
 
+def test_email_does_not_guess_about_trains_it_has_not_checked():
+    next_trains = [{"departs": "08:05", "name": "19623"}]
+    _, body = alert_email(TRIP, _result(check_train2=False), LATEST, NOW, next_trains)
+    assert "on time" not in body
+    assert "leaves Kanpur Central at 23:40. We start checking it 2 hours before" in body
+    assert "Next trains to Gorakhpur: 08:05 19623." in body
+
+
+def test_real_night_ends_safe():
+    # 12556 reached Kanpur ~4 h late, but 19725 left ~1 h late too: connection made.
+    steps = list(
+        replay(ReplayFeed.load(RECORDINGS / "recorded-delhi-kanpur-gorakhpur-2026-12-18.json"))
+    )
+    emails = [result.email for _, result, _ in steps if result.email]
+    assert emails == [AT_RISK, ON_TRACK]
+    assert steps[-1][1].done
+
+
 def test_back_on_track_email_has_no_next_trains():
     subject, body = alert_email(
         TRIP,
