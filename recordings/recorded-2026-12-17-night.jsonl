@@ -4,3 +4,6 @@
 {"train": "12556", "at": "2026-12-18T02:58:24+05:30", "delay": 186.0, "station": "Barhan Jn"}
 {"train": "12560", "at": "2026-12-18T02:58:25+05:30", "delay": 39.0, "station": "Faizullapur"}
 {"train": "19725", "at": "2026-12-18T02:57:32+05:30", "delay": 43.0, "station": "Chhalesar"}
+{"train": "12556", "at": "2026-12-18T06:26:35+05:30", "delay": 130.0, "station": "Patra"}
+{"train": "12560", "at": "2026-12-18T06:05:25+05:30", "delay": -5.0, "station": "Banaras"}
+{"train": "19725", "at": "2026-12-18T06:27:23+05:30", "delay": 76.0, "station": "Samhon"}
