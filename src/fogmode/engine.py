@@ -28,6 +28,8 @@ CHECK_CALM_MIN = 20
 CHECK_CLOSE_MIN = 10
 CLOSE_TO_CHANGE_MIN = 90
 TRAIN2_WINDOW_MIN = 120
+GLITCH_DROP_MIN = 20  # a delay falling more than this...
+GLITCH_WINDOW_MIN = 30  # ...within this many minutes is treated as a glitch
 
 # Transfer time = station base minutes x the traveller's pace.
 STATION_BASE_MIN = {"normal": 15, "big": 20, "very_large": 30}
@@ -189,7 +191,20 @@ def _worth_an_email(old: str, new: str) -> bool:
 
 
 def _sorted(reports: list[Report], leg: int, now: datetime) -> list[Report]:
-    return sorted((r for r in reports if r.leg == leg and r.at <= now), key=lambda r: r.at)
+    """One train's reports up to `now`, oldest first, with GPS glitches dropped.
+
+    A train cannot make up 20+ minutes in under half an hour, so a sudden drop
+    like that is bad crowdsourced data. If the drop is real, the next report
+    (half an hour on) confirms it and is kept.
+    """
+    kept: list[Report] = []
+    for r in sorted((r for r in reports if r.leg == leg and r.at <= now), key=lambda r: r.at):
+        if kept:
+            drop = kept[-1].delay_min - r.delay_min
+            if drop > GLITCH_DROP_MIN and _minutes(r.at - kept[-1].at) < GLITCH_WINDOW_MIN:
+                continue
+        kept.append(r)
+    return kept
 
 
 def _minutes(delta: timedelta) -> float:

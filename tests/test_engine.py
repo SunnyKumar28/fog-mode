@@ -69,6 +69,15 @@ def test_one_jump_in_the_feed_is_not_enough_to_alert():
     assert result.email is None
 
 
+def test_gps_glitch_is_ignored_but_a_real_recovery_is_kept():
+    # From the real night: 247, then 133 fifteen minutes later, then 238.
+    glitch = train1(("06:06", 247), ("06:21", 133), ("06:36", 238))
+    assert assess(trip(), glitch, at("06:25")).delay1_min >= 247
+    # A drop confirmed half an hour later is believed.
+    real = train1(("06:06", 247), ("06:21", 200), ("06:36", 200))
+    assert assess(trip(), real, at("06:40")).delay1_min == 200
+
+
 def test_two_fresh_reports_that_agree_send_one_alert():
     result = assess(trip(), train1(("15:40", 45), ("15:55", 50)), at("16:00"))
     assert result.state == AT_RISK
