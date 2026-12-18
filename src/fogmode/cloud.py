@@ -8,11 +8,15 @@ through SNS if the state calls for it, book the next check, save.
 and only `AwsCloud` touches AWS.
 """
 
+import hashlib
+import http.client
 import json
+import logging
 import os
 import urllib.error
 from datetime import UTC, datetime, timedelta
 
+from .engine import train1_so_far
 from .feed import LiveFeed, ReplayFeed
 from .messages import alert_email
 from .models import Assessment
@@ -20,138 +24,270 @@ from .setup import SetupError
 from .store import TripRecord, dump, load
 from .tracker import run_check
 
+log = logging.getLogger(__name__)
+
 MAX_CHECKS = 150  # about a day of checks; a stuck trip stops by itself
 MIN_WAIT = timedelta(minutes=1)  # Scheduler works in whole minutes
+RETRY_AFTER_ERROR = timedelta(minutes=5)
+CONFIRM_WINDOW = timedelta(hours=1)  # an email never confirmed ends the trip
+WAKE_BEFORE_BOARDING = timedelta(minutes=30)  # nothing to watch before that
+LIVE_SLOTS = 3  # live trips at once: the free RailRadar plan allows 500 calls a month
 CACHE = timedelta(days=7)  # how long a fetched timetable is reused
+CACHE_MISSING = timedelta(days=1)  # and a "no such train" answer
+UNAVAILABLE = "Train data is unavailable right now. Try again in a few minutes."
 
 
 def check_trip(trip_id: str, cloud, real_now: datetime) -> Assessment | None:
-    """Run one check of a saved trip. Returns None if the trip is gone or done."""
+    """Run one check of a saved trip. Returns None if nothing was assessed."""
     rec = cloud.load(trip_id)
     if rec is None or rec.done:
         return None
+    rec.wakes += 1  # names the next schedule, so a retried invocation books it only once
+    result = None
 
-    feed, now = _feed_and_clock(rec, real_now, cloud)
-    result = run_check(rec.trip, rec.reports, feed, now)
+    if not rec.confirmed and not cloud.email_confirmed(rec.subscription):
+        # Nobody can hear us yet: spend no train data, and hold the replay clock.
+        rec.done = real_now - (rec.created or real_now) > CONFIRM_WINDOW
+        if rec.replay is not None:
+            rec.started = real_now
+        wake = real_now + MIN_WAIT
+    elif rec.replay is None and rec.trip.dep1 and real_now < rec.trip.dep1 - WAKE_BEFORE_BOARDING:
+        rec.confirmed = True
+        wake = rec.trip.dep1 - WAKE_BEFORE_BOARDING
+    else:
+        rec.confirmed = True
+        try:
+            result = _check(rec, cloud, real_now)
+            wake = real_now + max(timedelta(minutes=result.next_check_min / rec.speed), MIN_WAIT)
+        except Exception:
+            # Keep the chain alive: a lost check is better than a trip that goes silent.
+            log.exception("check failed for trip %s", trip_id)
+            rec.done = rec.checks >= MAX_CHECKS
+            wake = real_now + max(RETRY_AFTER_ERROR / rec.speed, MIN_WAIT)
+
+    if rec.done:
+        cloud.finish(rec)
+    else:
+        cloud.schedule(trip_id, wake, rec.wakes)
+    cloud.save(rec)
+    return result
+
+
+def _check(rec: TripRecord, cloud, real_now: datetime) -> Assessment:
     rec.checks += 1
+    feed, now = _feed_and_clock(rec, real_now, cloud)
+    state_before = rec.trip.state
+    result = run_check(rec.trip, rec.reports, feed, now)
     rec.done = result.done or rec.checks >= MAX_CHECKS
     rec.last, rec.last_checked = result, real_now
 
-    # Order matters on a retry: a repeated email is better than a lost one,
-    # and the schedule name (trip + check number) makes re-booking harmless.
     if result.email:
-        latest = next((r for r in reversed(rec.reports) if r.leg == 1), None)
-        label = feed.label if rec.replay else ""
-        url = cloud.status_url(trip_id)
+        latest = train1_so_far(rec.trip, rec.reports, now)[0]
         subject, body = alert_email(
-            rec.trip, result, latest, now, rec.next_trains, label, status_url=url
+            rec.trip,
+            result,
+            latest[-1] if latest else None,
+            now,
+            rec.next_trains,
+            rec.label or getattr(feed, "label", ""),
+            status_url=cloud.status_url(rec.trip_id),
         )
-        cloud.send(trip_id, subject, body)
-    if not rec.done:
-        wait = max(timedelta(minutes=result.next_check_min / rec.speed), MIN_WAIT)
-        cloud.schedule(trip_id, real_now + wait, rec.checks)
-    cloud.save(rec)
+        try:
+            cloud.send(rec.subscription, subject, body)
+        except Exception:
+            # Not sent: forget it, so the next check decides again.
+            rec.trip.emails_sent.pop()
+            rec.trip.state = state_before
+            raise
     return result
 
 
 def _feed_and_clock(rec: TripRecord, real_now: datetime, cloud):
     """Live: real data, real time. Replay: the recording, on a sped-up clock."""
     if rec.replay is None:
-        return LiveFeed(cloud.api_key()), real_now
+        return cloud.live_feed(), real_now
     feed = ReplayFeed(rec.replay)
     return feed, feed.start + (real_now - rec.started) * rec.speed
+
+
+def email_key(email: str) -> str:
+    """Rate limits count per address without storing the address."""
+    return hashlib.sha256(email.strip().lower().encode()).hexdigest()[:24]
 
 
 # --- AWS --------------------------------------------------------------------
 
 
 def check_handler(event, context):
+    logging.getLogger().setLevel(logging.INFO)
     cloud = AwsCloud(check_arn=context.invoked_function_arn)
     result = check_trip(event["trip_id"], cloud, datetime.now(UTC))
     return {"trip_id": event["trip_id"], "state": result.state if result else None}
 
 
 class AwsCloud:
-    """DynamoDB for trips, SNS for email, Scheduler for the next check."""
+    """DynamoDB for trips, SNS for email, Scheduler for the next check.
+
+    Each trip gets its own SNS topic with one email subscription, deleted when
+    the trip ends. No shared topic means no filter policies, which take up to
+    15 minutes to apply, and no way for one trip to affect another's email.
+    """
 
     def __init__(self, check_arn: str | None = None):
         import boto3  # in the Lambda runtime; not needed for local tests
 
         self.table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+        self.failed = self.table.meta.client.exceptions.ConditionalCheckFailedException
         self.sns = boto3.client("sns")
         self.scheduler = boto3.client("scheduler")
         self.ssm = boto3.client("ssm")
         self.check_arn = check_arn or os.environ["CHECK_FUNCTION_ARN"]
+        self._api_key = None
+
+    # trips
 
     def load(self, trip_id: str) -> TripRecord | None:
         item = self.table.get_item(Key={"trip_id": trip_id}).get("Item")
         return load(item["data"]) if item else None
 
     def save(self, rec: TripRecord) -> None:
-        live = rec.replay is None and not rec.done  # counted against the data plan
-        self.table.put_item(Item={"trip_id": rec.trip_id, "data": dump(rec), "live": live})
+        self.table.put_item(Item={"trip_id": rec.trip_id, "data": dump(rec)})
 
-    def active_live_trips(self) -> int:
-        pages = self.table.meta.client.get_paginator("scan").paginate(
-            TableName=self.table.name,
-            FilterExpression="#l = :t",
-            ExpressionAttributeNames={"#l": "live"},
-            ExpressionAttributeValues={":t": True},
-            Select="COUNT",
+    def finish(self, rec: TripRecord) -> None:
+        """The trip is over: remove its email topic and free its live slot."""
+        try:
+            if rec.subscription:
+                self.sns.delete_topic(TopicArn=_topic(rec.subscription))
+            if rec.replay is None:
+                self.release_slot(rec.trip_id)
+        except Exception:
+            log.exception("cleanup failed for trip %s", rec.trip_id)
+
+    # limits
+
+    def reserve_slot(self, trip_id: str) -> bool:
+        """Take one of the LIVE_SLOTS, atomically. A slot whose trip is over is free."""
+        now = datetime.now(UTC)
+        for i in range(LIVE_SLOTS):
+            key = {"trip_id": f"slot#{i}"}
+            item = self.table.get_item(Key=key).get("Item")
+            if item is None:
+                cond = {"ConditionExpression": "attribute_not_exists(trip_id)"}
+            else:
+                holder = self.load(item["holder"])
+                being_set_up = now - datetime.fromisoformat(item["at"]) < timedelta(minutes=10)
+                if (holder is not None and not holder.done) or (holder is None and being_set_up):
+                    continue
+                cond = {
+                    "ConditionExpression": "holder = :old",
+                    "ExpressionAttributeValues": {":old": item["holder"]},
+                }
+            try:
+                self.table.put_item(Item={**key, "holder": trip_id, "at": now.isoformat()}, **cond)
+                return True
+            except self.failed:
+                continue  # someone else took it first
+        return False
+
+    def release_slot(self, trip_id: str) -> None:
+        for i in range(LIVE_SLOTS):
+            try:
+                self.table.delete_item(
+                    Key={"trip_id": f"slot#{i}"},
+                    ConditionExpression="holder = :t",
+                    ExpressionAttributeValues={":t": trip_id},
+                )
+            except self.failed:
+                pass
+
+    def allow(self, key: str, limit: int, window: timedelta) -> bool:
+        """Count one use of `key` in the current window; False once `limit` is reached."""
+        now = datetime.now(UTC).timestamp()
+        bucket = int(now // window.total_seconds())
+        try:
+            self.table.update_item(
+                Key={"trip_id": f"limit#{key}#{bucket}"},
+                UpdateExpression="ADD n :one SET expires = :exp",
+                ConditionExpression="attribute_not_exists(n) OR n < :limit",
+                ExpressionAttributeValues={
+                    ":one": 1,
+                    ":limit": limit,
+                    ":exp": int(now + 2 * window.total_seconds()),
+                },
+            )
+            return True
+        except self.failed:
+            return False
+
+    # train data
+
+    def live_feed(self) -> LiveFeed:
+        budget = int(os.environ.get("RAILRADAR_BUDGET", "200"))
+        return LiveFeed(
+            self.api_key(), budget=lambda: self.allow("railradar", budget, timedelta(days=30))
         )
-        return sum(page["Count"] for page in pages)
 
     def timetable(self, train: str) -> dict:
         """A train's timetable, cached for a week: each RailRadar call counts."""
         key = f"timetable#{train}"
         item = self.table.get_item(Key={"trip_id": key}).get("Item")
-        if item and datetime.now(UTC) - datetime.fromisoformat(item["fetched"]) < CACHE:
-            return json.loads(item["data"])
-        try:
-            tt = LiveFeed(self.api_key())._get(f"/trains/{train}", {})
-        except urllib.error.HTTPError as err:
-            raise SetupError(f"We couldn't find train {train}.") from err
+        if item:
+            age = datetime.now(UTC) - datetime.fromisoformat(item["fetched"])
+            if item.get("missing") and age < CACHE_MISSING:
+                raise SetupError(f"We couldn't find train {train}.")
+            if not item.get("missing") and age < CACHE:
+                return json.loads(item["data"])
         fetched = datetime.now(UTC).isoformat()
+        try:
+            tt = self.live_feed()._get(f"/trains/{train}", {})
+        except urllib.error.HTTPError as err:
+            if err.code in (400, 404):
+                self.table.put_item(Item={"trip_id": key, "missing": True, "fetched": fetched})
+                raise SetupError(f"We couldn't find train {train}.") from err
+            log.warning("RailRadar timetable %s failed: %s", train, err)
+            raise SetupError(UNAVAILABLE) from err
+        except (OSError, http.client.HTTPException, ValueError) as err:
+            log.warning("RailRadar timetable %s failed: %s", train, err)
+            raise SetupError(UNAVAILABLE) from err
         self.table.put_item(Item={"trip_id": key, "data": json.dumps(tt), "fetched": fetched})
         return tt
 
-    def subscribe(self, trip_id: str, email: str) -> str:
-        """Subscribe the email to this trip's alerts; returns the subscription ARN.
+    def api_key(self) -> str:
+        if self._api_key is None:
+            param = self.ssm.get_parameter(Name=os.environ["API_KEY_PARAM"], WithDecryption=True)
+            self._api_key = param["Parameter"]["Value"]
+        return self._api_key
 
-        SNS keeps one subscription per address, so a traveller with several
-        trips gets one subscription whose filter lists all their trip IDs.
-        """
-        arn = self.sns.subscribe(
-            TopicArn=os.environ["TOPIC_ARN"],
-            Protocol="email",
-            Endpoint=email,
-            ReturnSubscriptionArn=True,
-        )["SubscriptionArn"]
-        attrs = self.sns.get_subscription_attributes(SubscriptionArn=arn)["Attributes"]
-        trips = json.loads(attrs.get("FilterPolicy") or "{}").get("trip_id", [])
-        trips = [*trips, trip_id][-100:]  # SNS caps filter values at 150
-        self.sns.set_subscription_attributes(
-            SubscriptionArn=arn,
-            AttributeName="FilterPolicy",
-            AttributeValue=json.dumps({"trip_id": trips}),
-        )
-        return arn
+    # email
+
+    def subscribe(self, trip_id: str, email: str) -> str:
+        """A new topic for this trip, with the email subscribed; returns the subscription ARN."""
+        topic = self.sns.create_topic(
+            Name=f"{os.environ['TOPIC_PREFIX']}-{trip_id}",
+            Attributes={"DisplayName": "Fog Mode"},
+        )["TopicArn"]
+        try:
+            return self.sns.subscribe(
+                TopicArn=topic, Protocol="email", Endpoint=email, ReturnSubscriptionArn=True
+            )["SubscriptionArn"]
+        except Exception:
+            self.sns.delete_topic(TopicArn=topic)
+            raise
 
     def email_confirmed(self, arn: str) -> bool:
         try:
             attrs = self.sns.get_subscription_attributes(SubscriptionArn=arn)["Attributes"]
-        except self.sns.exceptions.NotFoundException:
+        except (
+            self.sns.exceptions.NotFoundException,
+            self.sns.exceptions.InvalidParameterException,
+        ):
             return False
         return attrs.get("PendingConfirmation") == "false"
 
-    def send(self, trip_id: str, subject: str, body: str) -> None:
-        # Each traveller's email subscription filters on trip_id.
-        self.sns.publish(
-            TopicArn=os.environ["TOPIC_ARN"],
-            Subject=subject[:100],  # SNS limit
-            Message=body,
-            MessageAttributes={"trip_id": {"DataType": "String", "StringValue": trip_id}},
-        )
+    def send(self, subscription: str, subject: str, body: str) -> None:
+        self.sns.publish(TopicArn=_topic(subscription), Subject=_subject(subject), Message=body)
+
+    # schedule
 
     def schedule(self, trip_id: str, when: datetime, check_no: int) -> None:
         try:
@@ -173,6 +309,12 @@ class AwsCloud:
     def status_url(self, trip_id: str) -> str:
         return f"{os.environ.get('SITE_URL', '')}#t={trip_id}"
 
-    def api_key(self) -> str:
-        param = self.ssm.get_parameter(Name=os.environ["API_KEY_PARAM"], WithDecryption=True)
-        return param["Parameter"]["Value"]
+
+def _topic(subscription_arn: str) -> str:
+    """arn:aws:sns:region:account:topic:subscription-id -> the topic's ARN."""
+    return subscription_arn.rsplit(":", 1)[0]
+
+
+def _subject(subject: str) -> str:
+    """SNS subjects must be ASCII, one line and under 100 characters."""
+    return " ".join(subject.encode("ascii", "ignore").decode().split())[:99] or "Fog Mode"

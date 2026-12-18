@@ -82,7 +82,7 @@ def alert_email(
     if latest:
         where = f", near {latest.station}" if latest.station else ""
         ago = (now - latest.at).total_seconds() / 60
-        lines.append(f"- Last report from {t1}: {_ago(ago)}{where}, {_dur(latest.delay_min)} late.")
+        lines.append(f"- Last report from {t1}: {_ago(ago)}{where}, {_late(latest.delay_min)}.")
 
     if result.email != ON_TRACK:
         lines += _backups(trip, result, next_trains)
@@ -116,17 +116,17 @@ def trip_lines(trip: Trip, result: Assessment) -> list[str]:
 
 def _train2_line(trip: Trip, result: Assessment, j: str) -> str:
     t2 = trip.train2
-    if result.delay2_min:
+    if round(result.delay2_min):
         actual = trip.dep2 + timedelta(minutes=result.delay2_min)
         return (
-            f"{t2} is running about {_dur(result.delay2_min)} late, so it should leave {j} "
+            f"{t2} is running about {_late(result.delay2_min)}, so it should leave {j} "
             f"around {actual:%H:%M} instead of {trip.dep2:%H:%M}."
         )
     if result.check_train2:
         return f"{t2} is due to leave {j} at {trip.dep2:%H:%M %a} and is on time so far."
     follow = trip.dep2 - timedelta(hours=2)
     return (
-        f"{t2} is due to leave {j} at {trip.dep2:%H:%M %a}. We follow it live from {follow:%H:%M}."
+        f"{t2} is due to leave {j} at {trip.dep2:%H:%M %a}. We start checking it at {follow:%H:%M}."
     )
 
 
@@ -183,7 +183,7 @@ def _lost_track(trip, result, latest, now, prefix, status_url) -> tuple[str, str
     if latest:
         where = f" near {latest.station}" if latest.station else ""
         ago = (now - latest.at).total_seconds() / 60
-        lines.append(f"Last report: {_ago(ago)},{where} {_dur(latest.delay_min)} late.")
+        lines.append(f"Last report: {_ago(ago)},{where} {_late(latest.delay_min)}.")
     lines += [
         "Please check NTES or call 139 now.",
         "We'll email again if the data comes back and things change.",
@@ -199,6 +199,13 @@ def _lost_track(trip, result, latest, now, prefix, status_url) -> tuple[str, str
 
 def _ago(minutes: float) -> str:
     return "just now" if minutes < 1 else f"{_dur(minutes)} ago"
+
+
+def _late(minutes: float) -> str:
+    """12 -> '12 min late', -6 -> '6 min early', 0 -> 'on time'."""
+    if round(minutes) == 0:
+        return "on time"
+    return f"{_dur(abs(minutes))} {'late' if minutes > 0 else 'early'}"
 
 
 def _dur(minutes: float) -> str:

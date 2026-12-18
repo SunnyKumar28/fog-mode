@@ -87,6 +87,14 @@ def assess(trip: Trip, reports: list[Report], now: datetime) -> Assessment:
     )
 
 
+def train1_so_far(trip: Trip, reports: list[Report], now: datetime | None = None):
+    """Train 1's usable reports (glitches dropped, none past the junction) and
+    whether it has reached the junction. `now=None` means every report given."""
+    if now is None:
+        now = max((r.at for r in reports), default=datetime.min.replace(tzinfo=trip.arr1.tzinfo))
+    return _until_junction(trip, _sorted(reports, leg=1, now=now))
+
+
 # --- one reading: margin and range from the reports up to a point ----------
 
 

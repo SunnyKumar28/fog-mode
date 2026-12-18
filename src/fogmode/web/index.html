@@ -175,7 +175,8 @@ document.querySelectorAll(".pace button").forEach((b) => b.addEventListener("cli
   pace = b.dataset.pace;
   document.querySelectorAll(".pace button").forEach((x) => x.setAttribute("aria-pressed", x === b));
 }));
-$("date").valueAsDate = new Date();
+// Today in the traveller's own time zone (valueAsDate would use UTC: yesterday in India before 05:30).
+{ const d = new Date(); $("date").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 
 async function lookUp(input, echo) {
   const n = input.value.trim();
@@ -240,10 +241,11 @@ let timer = null;
 
 async function showStatus(id) {
   $("setup").hidden = true; $("status").hidden = false;
-  try { render(await api(`/api/trips/${id}`)); }
+  let done = false;
+  try { const v = await api(`/api/trips/${id}`); render(v); done = v.done; }
   catch (e) { $("s-summary").textContent = e.message; }
   clearTimeout(timer);
-  timer = setTimeout(() => showStatus(id), 20000);
+  if (!done) timer = setTimeout(() => showStatus(id), 20000);  // a finished trip never changes
 }
 
 function render(v) {
@@ -252,20 +254,28 @@ function render(v) {
   $("s-label").textContent = v.label || "Your trip";
   $("s-summary").textContent = v.summary;
   const state = v.state;
-  $("s-state").className = `state ${state || "WATCHING"}`;
-  $("s-tag").textContent = state ? LABEL[state] : "Starting…";
-  $("s-headline").textContent = v.done ? `${v.headline || ""} This trip is finished.`
+  $("s-state").className = `state ${LABEL[state] ? state : "WATCHING"}`;
+  $("s-tag").textContent = v.state_label || (v.email_confirmed ? "Starting…" : "Waiting for you");
+  $("s-headline").textContent =
+    v.done && !v.email_confirmed ? "Stopped: the email was never confirmed, so we couldn't alert you."
+    : v.done ? `${v.headline || ""} This trip is finished.`
+    : !v.email_confirmed ? "We start watching as soon as you confirm the email below."
     : (v.headline || "Your first check runs within a minute or two.");
   $("s-facts").innerHTML = "";
   (v.lines || []).forEach((l) => { const li = document.createElement("li"); li.textContent = l; $("s-facts").append(li); });
   $("s-facts-card").hidden = !(v.lines || []).length;
   $("s-email").innerHTML = v.email_confirmed ? '<span class="ok">Confirmed</span>'
-    : '<span class="warn">Not confirmed yet: open the email from AWS Notifications (check spam) and tap Confirm</span>';
+    : '<span class="warn">Not confirmed yet: open the email from Fog Mode (no-reply@sns.amazonaws.com, check spam) and tap Confirm subscription</span>';
   $("s-checked").textContent = v.last_checked_min == null ? "Not yet"
     : v.last_checked_min < 1 ? "Just now" : `${v.last_checked_min} min ago`;
   const r = v.last_report;
-  $("s-report").textContent = r ? `${r.station || "On the way"}, ${Math.round(r.delay_min)} min late${v.stale ? " (old: we may have lost track)" : ""}` : "None yet";
+  $("s-report").textContent = r ? `${r.station || "On the way"}, ${lateText(r.delay_min)}${v.stale ? " (old: we may have lost track)" : ""}` : "None yet";
   $("s-sent").textContent = `${v.emails_sent} of 3 at most`;
+}
+
+function lateText(min) {
+  const m = Math.round(min);
+  return m === 0 ? "on time" : `${Math.abs(m)} min ${m > 0 ? "late" : "early"}`;
 }
 
 $("new-trip").addEventListener("click", () => { history.pushState("", "", location.pathname); route(); });

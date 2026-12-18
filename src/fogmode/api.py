@@ -17,7 +17,8 @@ from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from .cloud import AwsCloud
+from .cloud import AwsCloud, email_key
+from .engine import train1_so_far
 from .feed import ReplayFeed, trip_from_dict
 from .messages import HEADLINE, STATE_LABEL, trip_lines
 from .setup import SetupError, boarding_options, change_options, plan_trip
@@ -27,9 +28,11 @@ HERE = Path(__file__).parent
 DEMO = HERE / "recordings" / "recorded-delhi-kanpur-darbhanga-2026-12-18.json"
 DEMO_FROM = "2026-12-18T00:20:00+05:30"  # skip the calm evening: the story starts here
 DEMO_SPEED = 20  # one check a minute
-MAX_LIVE_TRIPS = 3  # the free RailRadar plan allows 500 requests a month
 FIRST_CHECK = timedelta(minutes=1)
-TRAIN = re.compile(r"^\d{5}$")
+MAX_AHEAD = timedelta(days=2)  # set up a live trip at most this long before boarding
+TRIPS_PER_EMAIL_PER_DAY = 3  # live and replay together
+DEMOS_PER_HOUR = 20
+TRAIN = re.compile(r"^[0-9]{5}$")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PACES = ("light", "luggage", "elderly_or_child")
 
@@ -45,7 +48,10 @@ def handler(event, _context):
     if event.get("isBase64Encoded"):
         import base64
 
-        body = base64.b64decode(body).decode()
+        try:
+            body = base64.b64decode(body).decode()
+        except ValueError:
+            return _error(400, "Send JSON.")
     return route(
         method,
         event.get("rawPath", "/"),
@@ -74,6 +80,8 @@ def route(method: str, path: str, query: dict, body: str, cloud, now: datetime) 
         return _error(404, "Not found.")
     except (BadRequest, SetupError) as err:
         return _error(400, str(err))
+    except (TypeError, ValueError, KeyError) as err:  # odd input we did not foresee
+        return _error(400, f"That request doesn't look right ({type(err).__name__}).")
 
 
 # --- setup ------------------------------------------------------------------
@@ -101,38 +109,49 @@ def changes(cloud, query: dict) -> list[dict]:
 
 
 def create_trip(cloud, req: dict, now: datetime) -> dict:
-    email = _email(req.get("email", ""))
-    pace = req.get("pace", "light")
+    email = _email(req.get("email"))
+    pace = _text(req, "pace") or "light"
     if pace not in PACES:
         raise BadRequest("Pick how fast you can change platforms.")
     try:
-        ticket_date = date.fromisoformat(req.get("date", ""))
+        ticket_date = date.fromisoformat(_text(req, "date"))
     except ValueError as err:
         raise BadRequest("Pick the date on your first ticket.") from err
-    if cloud.active_live_trips() >= MAX_LIVE_TRIPS:
-        raise BadRequest(
-            "Fog Mode is watching as many live trips as its free data plan allows. "
-            "Try the replay demo, or come back later."
-        )
-    tt1 = cloud.timetable(_train(req.get("train1", "")))
-    tt2 = cloud.timetable(_train(req.get("train2", "")))
-    plan = plan_trip(tt1, tt2, req.get("board", ""), ticket_date, req.get("change", ""), pace)
+    tt1 = cloud.timetable(_train(req.get("train1")))
+    tt2 = cloud.timetable(_train(req.get("train2")))
+    plan = plan_trip(tt1, tt2, _text(req, "board"), ticket_date, _text(req, "change"), pace)
     if plan.trip.dep2 < now:
         raise BadRequest("That connection has already left.")
+    if plan.trip.dep1 and plan.trip.dep1 - now > MAX_AHEAD:
+        raise BadRequest(
+            "Fog Mode watches trips that start within 2 days. Set it up closer to your journey."
+        )
 
     rec = TripRecord(
         trip_id=_new_id(),
         trip=plan.trip,
-        started=now,
         summary=plan.summary,
-        label=str(req.get("label", ""))[:40],
+        label=_text(req, "label")[:40],
     )
-    return _start(cloud, rec, email, now)
+    _count_email(cloud, email)
+    if not cloud.reserve_slot(rec.trip_id):
+        raise BadRequest(
+            "Fog Mode is watching as many live trips as its free data plan allows. "
+            "Try the replay demo, or come back later."
+        )
+    try:
+        return _start(cloud, rec, email, now)
+    except Exception:
+        cloud.release_slot(rec.trip_id)
+        raise
 
 
 def create_demo(cloud, req: dict, now: datetime) -> dict:
     """A real recorded night, replayed 20x faster: emails arrive in minutes."""
-    email = _email(req.get("email", ""))
+    email = _email(req.get("email"))
+    if not cloud.allow("demo", DEMOS_PER_HOUR, timedelta(hours=1)):
+        raise BadRequest("The demo is busy right now. Try again in an hour.")
+    _count_email(cloud, email)
     recording = json.loads(DEMO.read_text())
     recording["start"] = DEMO_FROM
     feed = ReplayFeed(recording)
@@ -153,7 +172,13 @@ def create_demo(cloud, req: dict, now: datetime) -> dict:
     return _start(cloud, rec, email, now)
 
 
+def _count_email(cloud, email: str) -> None:
+    if not cloud.allow(f"email#{email_key(email)}", TRIPS_PER_EMAIL_PER_DAY, timedelta(days=1)):
+        raise BadRequest("This email address has started 3 trips today. Try again tomorrow.")
+
+
 def _start(cloud, rec: TripRecord, email: str, now: datetime) -> dict:
+    rec.created = now
     rec.subscription = cloud.subscribe(rec.trip_id, email)
     cloud.save(rec)
     cloud.schedule(rec.trip_id, now + FIRST_CHECK, 0)
@@ -161,8 +186,9 @@ def _start(cloud, rec: TripRecord, email: str, now: datetime) -> dict:
         "trip_id": rec.trip_id,
         "summary": rec.summary,
         "confirm": (
-            "Check your inbox (and spam) for an email from AWS Notifications and tap "
-            "'Confirm subscription'. Until you do, we can't email you."
+            "Check your inbox (and spam) for an email from Fog Mode "
+            "(no-reply@sns.amazonaws.com) and tap 'Confirm subscription'. "
+            "We start watching once you do."
         ),
     }
 
@@ -179,7 +205,8 @@ def status(cloud, trip_id: str, now: datetime) -> dict:
         "mode": "REPLAY" if rec.replay else "LIVE",
         "label": rec.label,
         "summary": rec.summary,
-        "email_confirmed": cloud.email_confirmed(rec.subscription),
+        "email_confirmed": rec.confirmed
+        or (not rec.done and cloud.email_confirmed(rec.subscription)),
         "emails_sent": len(rec.trip.emails_sent),
         "done": rec.done,
         "checks": rec.checks,
@@ -187,12 +214,19 @@ def status(cloud, trip_id: str, now: datetime) -> dict:
         "state": None,
     }
     if rec.last:
-        latest = next((r for r in reversed(rec.reports) if r.leg == 1), None)
+        so_far, _ = train1_so_far(rec.trip, rec.reports)
+        latest = so_far[-1] if so_far else None
+        no_data = rec.last.data_age_min is None
         view |= {
-            "state": rec.last.state,
-            "state_label": STATE_LABEL[rec.last.state],
-            "headline": HEADLINE[rec.last.state],
-            "lines": trip_lines(rec.trip, rec.last),
+            "state": "NO_DATA" if no_data else rec.last.state,
+            "state_label": "Waiting for data" if no_data else STATE_LABEL[rec.last.state],
+            "headline": (
+                f"No live report from {rec.trip.train1} yet. We keep checking and will "
+                "email you if your change looks at risk."
+                if no_data
+                else HEADLINE[rec.last.state]
+            ),
+            "lines": [] if no_data else trip_lines(rec.trip, rec.last),
             "stale": rec.last.stale,
             "last_report": (
                 {
@@ -215,15 +249,24 @@ def _new_id() -> str:
     return uuid.uuid4().hex[:12]
 
 
-def _train(number: str) -> str:
-    number = str(number).strip()
+def _text(req: dict, key: str) -> str:
+    value = req.get(key)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise BadRequest(f"'{key}' should be text.")
+    return value.strip()
+
+
+def _train(number) -> str:
+    number = number.strip() if isinstance(number, str) else ""
     if not TRAIN.match(number):
         raise BadRequest("A train number has 5 digits, like 12556.")
     return number
 
 
-def _email(email: str) -> str:
-    email = str(email).strip()
+def _email(email) -> str:
+    email = email.strip() if isinstance(email, str) else ""
     if not EMAIL.match(email) or len(email) > 254:
         raise BadRequest("That email address doesn't look right.")
     return email

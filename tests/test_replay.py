@@ -104,7 +104,7 @@ def test_email_does_not_guess_about_trains_it_has_not_checked():
     next_trains = [{"departs": "08:05", "name": "19623"}]
     _, body = alert_email(TRIP, _result(check_train2=False), LATEST, NOW, next_trains)
     assert "on time" not in body
-    assert "due to leave Kanpur Central at 23:40 Fri. We follow it live from 21:40." in body
+    assert "due to leave Kanpur Central at 23:40 Fri. We start checking it at 21:40." in body
     assert "- 08:05 19623: works if 12004 is in by 07:45" in body
 
 

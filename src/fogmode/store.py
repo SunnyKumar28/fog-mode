@@ -22,6 +22,8 @@ class TripRecord:
     next_trains: list[dict] = field(default_factory=list)
     checks: int = 0  # checks run so far (a cap keeps a stuck trip from running forever)
     done: bool = False
+    wakes: int = 0  # scheduled invocations so far; names the next schedule
+    confirmed: bool = False  # the traveller confirmed the email subscription
     # Replay mode: a recording plays instead of live data, `speed` times faster.
     replay: dict | None = None
     speed: float = 1.0
@@ -62,6 +64,8 @@ def dump(rec: TripRecord) -> str:
             "next_trains": rec.next_trains,
             "checks": rec.checks,
             "done": rec.done,
+            "wakes": rec.wakes,
+            "confirmed": rec.confirmed,
             "replay": rec.replay,
             "speed": rec.speed,
             "started": _iso(rec.started),
@@ -95,6 +99,8 @@ def load(text: str) -> TripRecord:
         next_trains=d["next_trains"],
         checks=d["checks"],
         done=d["done"],
+        wakes=d.get("wakes", 0),
+        confirmed=d.get("confirmed", False),
         replay=d["replay"],
         speed=d["speed"],
         started=_dt(d["started"]),

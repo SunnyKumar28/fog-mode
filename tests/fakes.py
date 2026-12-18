@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from fogmode.cloud import LIVE_SLOTS
 from fogmode.store import dump, load
 
 TIMETABLES = json.loads(
@@ -17,7 +18,9 @@ class FakeCloud:
         self.saved, self.emails, self.schedules = {}, [], []
         self.subscriptions, self.confirmed = {}, set()
         self.timetable_calls = 0
-        self.arns = {}
+        self.trip_of, self.finished, self.slots = {}, [], set()
+        self.limits = {}  # key -> uses; a test can lower `limit_override`
+        self.schedule_names = []
 
     def load(self, trip_id):
         return load(self.saved[trip_id]) if trip_id in self.saved else None
@@ -25,11 +28,12 @@ class FakeCloud:
     def save(self, rec):
         self.saved[rec.trip_id] = dump(rec)
 
-    def send(self, trip_id, subject, body):
-        self.emails.append((trip_id, subject, body))
+    def send(self, subscription, subject, body):
+        self.emails.append((self.trip_of[subscription], subject, body))
 
     def schedule(self, trip_id, when, check_no):
         self.schedules.append(when)
+        self.schedule_names.append(f"fog-{trip_id}-{check_no}")
 
     def status_url(self, trip_id):
         return f"https://fog.test/#t={trip_id}"
@@ -37,8 +41,25 @@ class FakeCloud:
     def api_key(self):
         raise AssertionError("tests must not call the live API")
 
-    def active_live_trips(self):
-        return sum(1 for text in self.saved.values() if not json.loads(text)["replay"])
+    def live_feed(self):
+        raise AssertionError("tests must not call the live API")
+
+    def reserve_slot(self, trip_id):
+        if len(self.slots) >= LIVE_SLOTS:
+            return False
+        self.slots.add(trip_id)
+        return True
+
+    def release_slot(self, trip_id):
+        self.slots.discard(trip_id)
+
+    def allow(self, key, limit, window):
+        self.limits[key] = self.limits.get(key, 0) + 1
+        return self.limits[key] <= limit
+
+    def finish(self, rec):
+        self.finished.append(rec.trip_id)
+        self.release_slot(rec.trip_id)
 
     def timetable(self, train):
         self.timetable_calls += 1
@@ -49,10 +70,13 @@ class FakeCloud:
         return TIMETABLES[train]
 
     def subscribe(self, trip_id, email):
-        # Like SNS: one subscription per address, and its ID doesn't contain the address.
-        arn = self.arns.setdefault(email, f"arn:sub:{len(self.arns) + 1}")
-        self.subscriptions.setdefault(arn, []).append(trip_id)
+        # Like AwsCloud: a topic per trip, and the ARN doesn't contain the address.
+        arn = f"arn:aws:sns:ap-south-1:1:fog-mode-{trip_id}:{len(self.trip_of) + 1}"
+        self.trip_of[arn] = trip_id
         return arn
+
+    def confirm_all(self):
+        self.confirmed |= set(self.trip_of)
 
     def email_confirmed(self, arn):
         return arn in self.confirmed

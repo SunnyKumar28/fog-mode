@@ -9,6 +9,7 @@ RailRadar's terms allow showing its data but not redistributing it in bulk, so
 recordings keep only what replay needs: time, station and delay.
 """
 
+import http.client
 import json
 import logging
 import urllib.error
@@ -50,16 +51,21 @@ def parse_live(payload: dict, leg: int) -> Report | None:
 # --- live -------------------------------------------------------------------
 
 
+class OutOfBudget(OSError):
+    """Fog Mode's own monthly cap on RailRadar calls is used up."""
+
+
 class LiveFeed:
-    def __init__(self, api_key: str, timeout: float = 10):
+    def __init__(self, api_key: str, timeout: float = 10, budget=None):
         self.api_key = api_key
         self.timeout = timeout
+        self.budget = budget  # optional callable: True if one more call is allowed
 
     def latest(self, train: str, leg: int, now: datetime, run: str = "") -> Report | None:
         """The newest report for `train`; `run` (YYYY-MM-DD) picks which day's run."""
         try:
             return parse_live(self.train_live(train, run or None), leg)
-        except (urllib.error.URLError, TimeoutError, ValueError) as err:
+        except (OSError, http.client.HTTPException, ValueError) as err:
             # No report means the engine treats the data as stale; it never guesses.
             log.warning("RailRadar live fetch failed for %s: %s", train, err)
             return None
@@ -70,6 +76,8 @@ class LiveFeed:
         )
 
     def _get(self, path: str, params: dict) -> dict:
+        if self.budget is not None and not self.budget():
+            raise OutOfBudget("monthly RailRadar budget used up")
         url = API_BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
         request = urllib.request.Request(
             url, headers={"Authorization": f"Bearer {self.api_key}", "Accept": "application/json"}

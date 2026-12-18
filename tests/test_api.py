@@ -5,8 +5,10 @@ from datetime import UTC, datetime, timedelta
 
 from fakes import FakeCloud
 
-from fogmode.api import MAX_LIVE_TRIPS, route
-from fogmode.cloud import check_trip
+from fogmode.api import route
+from fogmode.cloud import LIVE_SLOTS, check_trip
+from fogmode.engine import assess
+from fogmode.store import load
 
 NOW = datetime(2026, 12, 17, 10, 0, tzinfo=UTC)  # 15:30 IST, before the real trip
 TRIP = {
@@ -46,7 +48,7 @@ def test_new_trip_is_echoed_subscribed_scheduled_and_saved():
     assert code == 200
     assert "due at Kanpur Central 03:00 Fri" in made["summary"]
     assert "Confirm subscription" in made["confirm"]
-    assert cloud.subscriptions == {"arn:sub:1": [made["trip_id"]]}
+    assert list(cloud.trip_of.values()) == [made["trip_id"]]  # its own topic
     assert cloud.schedules == [NOW + timedelta(minutes=1)]
     # The email address itself is not saved with the trip.
     assert "traveller@example.com" not in cloud.saved[made["trip_id"]]
@@ -59,7 +61,7 @@ def test_status_before_and_after_email_confirmation():
     assert view["mode"] == "LIVE"
     assert view["email_confirmed"] is False
     assert view["state"] is None  # not checked yet
-    cloud.confirmed.add("arn:sub:1")
+    cloud.confirm_all()
     _, view = call(cloud, "GET", f"/api/trips/{made['trip_id']}")
     assert view["email_confirmed"] is True
 
@@ -69,6 +71,7 @@ def test_demo_replays_the_real_night_and_the_status_page_follows_it():
     code, made = call(cloud, "POST", "/api/demo", {"email": "judge@example.com"})
     assert code == 200
     trip_id = made["trip_id"]
+    cloud.confirm_all()
     when = NOW + timedelta(minutes=1)
     while (result := check_trip(trip_id, cloud, when)) and not result.done:
         when = cloud.schedules[-1]
@@ -86,9 +89,9 @@ def test_demo_replays_the_real_night_and_the_status_page_follows_it():
 
 def test_live_trips_are_capped_to_protect_the_data_plan():
     cloud = FakeCloud()
-    for _ in range(MAX_LIVE_TRIPS):
-        assert call(cloud, "POST", "/api/trips", TRIP)[0] == 200
-    code, err = call(cloud, "POST", "/api/trips", TRIP)
+    for i in range(LIVE_SLOTS):
+        assert call(cloud, "POST", "/api/trips", TRIP | {"email": f"t{i}@example.com"})[0] == 200
+    code, err = call(cloud, "POST", "/api/trips", TRIP | {"email": "late@example.com"})
     assert code == 400
     assert "Try the replay demo" in err["error"]
     assert call(cloud, "POST", "/api/demo", {"email": "a@b.co"})[0] == 200  # demo still works
@@ -109,3 +112,39 @@ def test_bad_input_gets_a_plain_answer_not_a_crash():
     assert call(cloud, "GET", "/nowhere")[0] == 404
     response = route("POST", "/api/trips", {}, "not json", cloud, NOW)
     assert response["statusCode"] == 400
+    assert call(cloud, "GET", "/api/train/١٢٥٥٦")[0] == 400  # Arabic-Indic digits
+
+
+def test_odd_json_types_get_a_400_not_a_crash():
+    cloud = FakeCloud()
+    for bad in ({"date": 20261217}, {"date": None}, {"change": ["CNB"]}, {"email": 5}):
+        code, err = call(cloud, "POST", "/api/trips", TRIP | bad)
+        assert code == 400, bad
+        assert err["error"]
+
+
+def test_trips_more_than_two_days_ahead_are_refused():
+    code, err = call(FakeCloud(), "POST", "/api/trips", TRIP | {"date": "2026-12-24"})
+    assert code == 400
+    assert "within 2 days" in err["error"]
+
+
+def test_one_email_can_start_three_trips_a_day():
+    cloud = FakeCloud()
+    for _ in range(3):
+        assert call(cloud, "POST", "/api/demo", {"email": "judge@example.com"})[0] == 200
+    code, err = call(cloud, "POST", "/api/demo", {"email": " Judge@Example.com"})
+    assert code == 400
+    assert "3 trips today" in err["error"]
+
+
+def test_status_says_waiting_when_train_1_has_not_reported():
+    cloud = FakeCloud()
+    _, made = call(cloud, "POST", "/api/trips", TRIP)
+    rec = load(cloud.saved[made["trip_id"]])
+    rec.last = assess(rec.trip, [], rec.trip.dep1)
+    cloud.save(rec)
+    _, view = call(cloud, "GET", f"/api/trips/{made['trip_id']}")
+    assert view["state"] == "NO_DATA"
+    assert view["lines"] == []
+    assert "No live report from 12556 yet" in view["headline"]

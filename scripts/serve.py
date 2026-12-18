@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from fogmode import api  # noqa: E402
-from fogmode.cloud import check_trip  # noqa: E402
+from fogmode.cloud import LIVE_SLOTS, check_trip  # noqa: E402
 from fogmode.config import load_env_file  # noqa: E402
 from fogmode.feed import LiveFeed  # noqa: E402
 from fogmode.setup import SetupError  # noqa: E402
@@ -43,8 +43,8 @@ class LocalCloud:
     def save(self, rec):
         self.saved[rec.trip_id] = dump(rec)
 
-    def send(self, trip_id, subject, body):
-        print(f"\n=== EMAIL for trip {trip_id}: {subject}\n{body}\n===\n", flush=True)
+    def send(self, subscription, subject, body):
+        print(f"\n=== EMAIL to {subscription}: {subject}\n{body}\n===\n", flush=True)
 
     def schedule(self, trip_id, when, check_no):
         with self.lock:
@@ -59,8 +59,21 @@ class LocalCloud:
 
         return os.environ["RAILRADAR_API_KEY"]
 
-    def active_live_trips(self):
-        return sum(1 for t in self.saved.values() if not json.loads(t)["replay"])
+    def live_feed(self):
+        return LiveFeed(self.api_key())
+
+    def reserve_slot(self, trip_id):
+        live = [t for t in self.saved.values() if not json.loads(t)["replay"]]
+        return sum(1 for t in live if not json.loads(t)["done"]) < LIVE_SLOTS
+
+    def release_slot(self, trip_id):
+        pass
+
+    def allow(self, key, limit, window):
+        return True  # no rate limits on your own laptop
+
+    def finish(self, rec):
+        print(f"trip {rec.trip_id} finished", flush=True)
 
     def timetable(self, train):
         if train not in self.timetables:
