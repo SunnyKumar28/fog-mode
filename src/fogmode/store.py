@@ -2,14 +2,16 @@
 
 Saving the whole trip as one JSON string keeps DynamoDB simple (no Decimal
 conversions, no schema to migrate) and the same document works in tests.
+The traveller's email address is not stored here: SNS holds the subscription,
+and we keep only its ID.
 """
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 
 from .feed import trip_from_dict
-from .models import Report, Trip
+from .models import Assessment, Report, Trip
 
 
 @dataclass
@@ -24,6 +26,11 @@ class TripRecord:
     replay: dict | None = None
     speed: float = 1.0
     started: datetime | None = None  # real time the trip was created
+    summary: str = ""  # the sentence echoed back at setup
+    label: str = ""  # the traveller's own name for the trip, e.g. "Maa's trip"
+    subscription: str = ""  # SNS subscription ARN for this trip's emails
+    last_checked: datetime | None = None  # real time of the latest check
+    last: Assessment | None = None  # the latest check's result, for the status page
 
 
 def dump(rec: TripRecord) -> str:
@@ -54,7 +61,12 @@ def dump(rec: TripRecord) -> str:
             "done": rec.done,
             "replay": rec.replay,
             "speed": rec.speed,
-            "started": rec.started.isoformat() if rec.started else None,
+            "started": _iso(rec.started),
+            "summary": rec.summary,
+            "label": rec.label,
+            "subscription": rec.subscription,
+            "last_checked": _iso(rec.last_checked),
+            "last": asdict(rec.last) if rec.last else None,
         }
     )
 
@@ -81,5 +93,18 @@ def load(text: str) -> TripRecord:
         done=d["done"],
         replay=d["replay"],
         speed=d["speed"],
-        started=datetime.fromisoformat(d["started"]) if d["started"] else None,
+        started=_dt(d["started"]),
+        summary=d.get("summary", ""),
+        label=d.get("label", ""),
+        subscription=d.get("subscription", ""),
+        last_checked=_dt(d.get("last_checked")),
+        last=Assessment(**d["last"]) if d.get("last") else None,
     )
+
+
+def _iso(dt: datetime | None) -> str | None:
+    return dt.isoformat() if dt else None
+
+
+def _dt(text: str | None) -> datetime | None:
+    return datetime.fromisoformat(text) if text else None

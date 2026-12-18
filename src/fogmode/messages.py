@@ -78,14 +78,7 @@ def alert_email(
         subject = f"At risk: you may miss {t2} at {j} (leaves {leaves})"
         lead = f"Your change at {j} is at risk. Don't cancel anything yet."
 
-    expected = trip.arr1 + timedelta(minutes=result.delay1_min)
-    lines = [lead, ""]
-    lines.append(
-        f"- {t1} is expected at {j} around {expected:%H:%M} "
-        f"(due {trip.arr1:%H:%M}, about {_dur(result.delay1_min)} late)."
-    )
-    lines.append(f"- {_train2_line(trip, result, j)}")
-    lines.append(f"- {_how_sure(trip, result)}")
+    lines = [lead, ""] + [f"- {line}" for line in trip_lines(trip, result)]
     if latest:
         where = f", near {latest.station}" if latest.station else ""
         ago = (now - latest.at).total_seconds() / 60
@@ -98,6 +91,27 @@ def alert_email(
         lines += ["", f"Live status: {status_url}"]
     lines += ["", "We'll email again only if this changes (at most 3 emails per trip).", "", FOOTER]
     return prefix + subject, "\n".join(lines)
+
+
+HEADLINE = {
+    ON_TRACK: "Your change looks safe.",
+    WATCHING: "Running late, but your change still looks possible. We're watching.",
+    AT_RISK: "Your change is at risk. Don't cancel anything yet.",
+    LIKELY_MISSED: "You will most likely miss your connection. Confirm, then plan a later train.",
+}
+
+
+def trip_lines(trip: Trip, result: Assessment) -> list[str]:
+    """The three facts behind every verdict, shared by emails and the status page."""
+    j = trip.junction_name or trip.junction
+    expected = trip.arr1 + timedelta(minutes=result.delay1_min)
+    late = f"about {_dur(result.delay1_min)} late" if result.delay1_min >= 1 else "on time"
+    return [
+        f"{trip.train1} is expected at {j} around {expected:%H:%M} "
+        f"(due {trip.arr1:%H:%M}, {late}).",
+        _train2_line(trip, result, j),
+        _how_sure(trip, result),
+    ]
 
 
 def _train2_line(trip: Trip, result: Assessment, j: str) -> str:

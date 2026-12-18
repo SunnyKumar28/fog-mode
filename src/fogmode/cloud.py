@@ -10,16 +10,19 @@ and only `AwsCloud` touches AWS.
 
 import json
 import os
+import urllib.error
 from datetime import UTC, datetime, timedelta
 
 from .feed import LiveFeed, ReplayFeed
 from .messages import alert_email
 from .models import Assessment
+from .setup import SetupError
 from .store import TripRecord, dump, load
 from .tracker import run_check
 
 MAX_CHECKS = 150  # about a day of checks; a stuck trip stops by itself
 MIN_WAIT = timedelta(minutes=1)  # Scheduler works in whole minutes
+CACHE = timedelta(days=7)  # how long a fetched timetable is reused
 
 
 def check_trip(trip_id: str, cloud, real_now: datetime) -> Assessment | None:
@@ -32,6 +35,7 @@ def check_trip(trip_id: str, cloud, real_now: datetime) -> Assessment | None:
     result = run_check(rec.trip, rec.reports, feed, now)
     rec.checks += 1
     rec.done = result.done or rec.checks >= MAX_CHECKS
+    rec.last, rec.last_checked = result, real_now
 
     # Order matters on a retry: a repeated email is better than a lost one,
     # and the schedule name (trip + check number) makes re-booking harmless.
@@ -81,7 +85,61 @@ class AwsCloud:
         return load(item["data"]) if item else None
 
     def save(self, rec: TripRecord) -> None:
-        self.table.put_item(Item={"trip_id": rec.trip_id, "data": dump(rec)})
+        live = rec.replay is None and not rec.done  # counted against the data plan
+        self.table.put_item(Item={"trip_id": rec.trip_id, "data": dump(rec), "live": live})
+
+    def active_live_trips(self) -> int:
+        pages = self.table.meta.client.get_paginator("scan").paginate(
+            TableName=self.table.name,
+            FilterExpression="#l = :t",
+            ExpressionAttributeNames={"#l": "live"},
+            ExpressionAttributeValues={":t": True},
+            Select="COUNT",
+        )
+        return sum(page["Count"] for page in pages)
+
+    def timetable(self, train: str) -> dict:
+        """A train's timetable, cached for a week: each RailRadar call counts."""
+        key = f"timetable#{train}"
+        item = self.table.get_item(Key={"trip_id": key}).get("Item")
+        if item and datetime.now(UTC) - datetime.fromisoformat(item["fetched"]) < CACHE:
+            return json.loads(item["data"])
+        try:
+            tt = LiveFeed(self.api_key())._get(f"/trains/{train}", {})
+        except urllib.error.HTTPError as err:
+            raise SetupError(f"We couldn't find train {train}.") from err
+        fetched = datetime.now(UTC).isoformat()
+        self.table.put_item(Item={"trip_id": key, "data": json.dumps(tt), "fetched": fetched})
+        return tt
+
+    def subscribe(self, trip_id: str, email: str) -> str:
+        """Subscribe the email to this trip's alerts; returns the subscription ARN.
+
+        SNS keeps one subscription per address, so a traveller with several
+        trips gets one subscription whose filter lists all their trip IDs.
+        """
+        arn = self.sns.subscribe(
+            TopicArn=os.environ["TOPIC_ARN"],
+            Protocol="email",
+            Endpoint=email,
+            ReturnSubscriptionArn=True,
+        )["SubscriptionArn"]
+        attrs = self.sns.get_subscription_attributes(SubscriptionArn=arn)["Attributes"]
+        trips = json.loads(attrs.get("FilterPolicy") or "{}").get("trip_id", [])
+        trips = [*trips, trip_id][-100:]  # SNS caps filter values at 150
+        self.sns.set_subscription_attributes(
+            SubscriptionArn=arn,
+            AttributeName="FilterPolicy",
+            AttributeValue=json.dumps({"trip_id": trips}),
+        )
+        return arn
+
+    def email_confirmed(self, arn: str) -> bool:
+        try:
+            attrs = self.sns.get_subscription_attributes(SubscriptionArn=arn)["Attributes"]
+        except self.sns.exceptions.NotFoundException:
+            return False
+        return attrs.get("PendingConfirmation") == "false"
 
     def send(self, trip_id: str, subject: str, body: str) -> None:
         # Each traveller's email subscription filters on trip_id.

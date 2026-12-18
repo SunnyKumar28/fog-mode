@@ -1,6 +1,6 @@
 """Play a recorded trip through the real engine, fast.
 
-    python3 scripts/replay.py recordings/simulated-delhi-kanpur-gorakhpur.json
+    python3 scripts/replay.py src/fogmode/recordings/simulated-delhi-kanpur-gorakhpur.json
     python3 scripts/replay.py <recording> --speed 240     # 6 hours in 90 seconds
     python3 scripts/replay.py <recording> --instant       # no waiting
 

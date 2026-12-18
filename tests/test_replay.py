@@ -10,7 +10,7 @@ from fogmode.messages import alert_email, card_line
 from fogmode.models import AT_RISK, LIKELY_MISSED, LOST_TRACK, ON_TRACK, Assessment, Report, Trip
 from fogmode.tracker import replay
 
-RECORDINGS = Path(__file__).parents[1] / "recordings"
+RECORDINGS = Path(__file__).parents[1] / "src/fogmode/recordings"
 SIMULATED = RECORDINGS / "simulated-delhi-kanpur-gorakhpur.json"
 
 

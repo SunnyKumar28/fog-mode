@@ -4,38 +4,19 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from fakes import FakeCloud
+
 from fogmode.cloud import MAX_CHECKS, check_trip
 from fogmode.feed import ReplayFeed, trip_from_dict
 from fogmode.models import AT_RISK, ON_TRACK
-from fogmode.store import TripRecord, dump, load
+from fogmode.store import TripRecord, load
 from fogmode.tracker import replay
 
 REAL_NIGHT = (
-    Path(__file__).parents[1] / "recordings/recorded-delhi-kanpur-darbhanga-2026-12-18.json"
+    Path(__file__).parents[1]
+    / "src/fogmode/recordings/recorded-delhi-kanpur-darbhanga-2026-12-18.json"
 )
 T0 = datetime(2026, 12, 20, 10, 0, tzinfo=UTC)
-
-
-class FakeCloud:
-    """Keeps trips as saved JSON text, so every check also tests save/load."""
-
-    def __init__(self):
-        self.saved, self.emails, self.schedules = {}, [], []
-
-    def load(self, trip_id):
-        return load(self.saved[trip_id]) if trip_id in self.saved else None
-
-    def save(self, rec):
-        self.saved[rec.trip_id] = dump(rec)
-
-    def send(self, trip_id, subject, body):
-        self.emails.append((trip_id, subject, body))
-
-    def schedule(self, trip_id, when, check_no):
-        self.schedules.append(when)
-
-    def api_key(self):
-        raise AssertionError("replay must not call the live API")
 
 
 def _replay_trip(cloud, speed=10):
