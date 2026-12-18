@@ -1,12 +1,23 @@
 """Words the user sees: the trip card line and the alert emails.
 
-Every message explains itself in plain sentences: what happened, how sure we
-are, how old the data is, and what to do.
+Emails are written for someone half-asleep on a train, or for a relative at
+home: clock times instead of minute counts, how sure we are in words, and
+what to do now. No AI: fixed sentences filled with the check's numbers, so the
+same situation always gives the same email.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from .models import AT_RISK, LIKELY_MISSED, ON_TRACK, WATCHING, Assessment, Report, Trip
+from .models import (
+    AT_RISK,
+    LIKELY_MISSED,
+    LOST_TRACK,
+    ON_TRACK,
+    WATCHING,
+    Assessment,
+    Report,
+    Trip,
+)
 
 STATE_LABEL = {
     ON_TRACK: "On track",
@@ -16,8 +27,8 @@ STATE_LABEL = {
 }
 
 FOOTER = (
-    "Fog Mode is not affiliated with Indian Railways. Check NTES or call 139 before acting.\n"
-    "Train data: RailRadar (crowdsourced, can be late or missing)."
+    "Fog Mode is not affiliated with Indian Railways and never books or cancels for you.\n"
+    "Train data: RailRadar, GPS from passengers' phones on board. It can be late or missing."
 )
 
 
@@ -46,55 +57,147 @@ def alert_email(
     now: datetime,
     next_trains: list[dict],
     label: str = "",
+    status_url: str = "",
 ) -> tuple[str, str]:
     """Subject and body for an email about `result.email`."""
-    junction = trip.junction_name or trip.junction
+    j = trip.junction_name or trip.junction
+    t1, t2 = trip.train1, trip.train2
+    leaves = f"{trip.dep2:%H:%M %a}"
     prefix = f"[{label}] " if label else ""
 
+    if result.email == LOST_TRACK:
+        return _lost_track(trip, result, latest, now, prefix, status_url)
+
     if result.email == ON_TRACK:
-        subject = f"{prefix}Back on track: your {junction} connection looks safe again"
-        lead = f"Good news: your {junction} connection looks safe again."
+        subject = f"Back on track: your change at {j} looks safe again"
+        lead = f"Good news: your change at {j} looks safe again."
     elif result.email == LIKELY_MISSED:
-        subject = f"{prefix}You will likely miss train {trip.train2} at {junction}"
-        lead = f"You will likely miss your connection at {junction}. Plan on a later train."
+        subject = f"Likely missed: {t2} at {j} (leaves {leaves})"
+        lead = f"You will most likely miss {t2} at {j}. Plan a later train, but confirm first."
     else:
-        subject = f"{prefix}Your {junction} connection is at risk"
-        lead = f"Your {junction} connection is at risk."
+        subject = f"At risk: you may miss {t2} at {j} (leaves {leaves})"
+        lead = f"Your change at {j} is at risk. Don't cancel anything yet."
 
+    expected = trip.arr1 + timedelta(minutes=result.delay1_min)
     lines = [lead, ""]
+    lines.append(
+        f"- {t1} is expected at {j} around {expected:%H:%M} "
+        f"(due {trip.arr1:%H:%M}, about {_dur(result.delay1_min)} late)."
+    )
+    lines.append(f"- {_train2_line(trip, result, j)}")
+    lines.append(f"- {_how_sure(trip, result)}")
     if latest:
+        where = f", near {latest.station}" if latest.station else ""
         ago = (now - latest.at).total_seconds() / 60
-        where = f" at {latest.station}" if latest.station else ""
-        lines.append(
-            f"Train {trip.train1} was {latest.delay_min:.0f} min late{where} {_ago(ago)}, "
-            f"and we expect it about {result.delay1_min:.0f} min late at {junction}."
-        )
-    leaves = f"Train {trip.train2} leaves {junction} at {trip.dep2:%H:%M}"
+        lines.append(f"- Last report from {t1}: {_ago(ago)}{where}, {_dur(latest.delay_min)} late.")
+
+    if result.email != ON_TRACK:
+        lines += _backups(trip, result, next_trains)
+
+    if status_url:
+        lines += ["", f"Live status: {status_url}"]
+    lines += ["", "We'll email again only if this changes (at most 3 emails per trip).", "", FOOTER]
+    return prefix + subject, "\n".join(lines)
+
+
+def _train2_line(trip: Trip, result: Assessment, j: str) -> str:
+    t2 = trip.train2
     if result.delay2_min:
-        lines.append(f"{leaves} and is running {result.delay2_min:.0f} min late.")
-    elif result.check_train2:
-        lines.append(f"{leaves} and is on time so far.")
-    else:  # not fetched yet, so "on time" would be a guess
-        lines.append(f"{leaves}. We start checking it 2 hours before it leaves.")
-    lines.append(f"You need about {trip.transfer_min:.0f} min to change platforms.")
-    lines.append(f"Margin: {result.margin_min:+.0f} min (±{result.range_min:.0f}).")
+        actual = trip.dep2 + timedelta(minutes=result.delay2_min)
+        return (
+            f"{t2} is running about {_dur(result.delay2_min)} late, so it should leave {j} "
+            f"around {actual:%H:%M} instead of {trip.dep2:%H:%M}."
+        )
+    if result.check_train2:
+        return f"{t2} is due to leave {j} at {trip.dep2:%H:%M %a} and is on time so far."
+    follow = trip.dep2 - timedelta(hours=2)
+    return (
+        f"{t2} is due to leave {j} at {trip.dep2:%H:%M %a}. We follow it live from {follow:%H:%M}."
+    )
 
-    if result.email != ON_TRACK and next_trains:
-        home = f" to {trip.destination}" if trip.destination else ""
-        options = ", ".join(_train_option(t) for t in next_trains[:3])
-        lines += ["", f"Next trains{home}: {options}.", "Check your ticket rules before switching."]
 
-    lines += ["", "We will write again only if this changes.", "", FOOTER]
+def _how_sure(trip: Trip, result: Assessment) -> str:
+    """The margin and its range, in words."""
+    change = f"With about {trip.transfer_min:.0f} min to change platforms"
+    spread = f"this can move about {result.range_min:.0f} min either way"
+    m = result.margin_min
+    if m >= 0:
+        if m - result.range_min >= 0:
+            return f"{change}, you should have about {_dur(m)} to spare, even if it slips."
+        return f"{change}, you'd have about {_dur(m)} to spare, but {spread}."
+    short = f"{change}, you'd be about {_dur(-m)} short"
+    if m + result.range_min >= 0:
+        return f"{short}, but {spread}, so you may still make it."
+    return f"{short}. Even if things go well, you would still miss it."
+
+
+def _backups(trip: Trip, result: Assessment, next_trains: list[dict]) -> list[str]:
+    """Later trains you could still catch, each with the time train 1 must be in by."""
+    arrival = trip.arr1 + timedelta(minutes=result.delay1_min)
+    change = timedelta(minutes=trip.transfer_min)
+    options = []
+    for t in next_trains:
+        departs = _next_time(t["departs"], after=trip.dep2)
+        if departs - change < arrival - timedelta(minutes=result.range_min):
+            continue  # gone before train 1 can possibly arrive
+        name = f" {t['name']}" if t.get("name") else ""
+        late = f", running {t['delay']} min late" if t.get("delay") else ""
+        options.append(
+            f"- {departs:%H:%M}{name}{late}: works if {trip.train1} is in by "
+            f"{departs - change:%H:%M}"
+        )
+    if not options:
+        return []
+    home = f" to {trip.destination}" if trip.destination else ""
+    return [
+        "",
+        f"If you miss it, later trains{home} (seats not checked):",
+        *options[:3],
+        f"Your {trip.train2} ticket is for that train only. "
+        "Confirm on NTES or call 139 before you change plans.",
+    ]
+
+
+def _lost_track(trip, result, latest, now, prefix, status_url) -> tuple[str, str]:
+    j = trip.junction_name or trip.junction
+    subject = f"{prefix}We've lost track of {trip.train1}: check your change at {j}"
+    lines = [
+        f"We haven't had a location for {trip.train1} for {_dur(result.data_age_min or 0)}, "
+        f"so we can't tell if you'll make {trip.train2} at {j} ({trip.dep2:%H:%M %a}).",
+        "",
+    ]
+    if latest:
+        where = f" near {latest.station}" if latest.station else ""
+        ago = (now - latest.at).total_seconds() / 60
+        lines.append(f"Last report: {_ago(ago)},{where} {_dur(latest.delay_min)} late.")
+    lines += [
+        "Please check NTES or call 139 now.",
+        "We'll email again if the data comes back and things change.",
+    ]
+    if status_url:
+        lines += ["", f"Live status: {status_url}"]
+    lines += ["", FOOTER]
     return subject, "\n".join(lines)
 
 
+# --- formatting helpers -----------------------------------------------------
+
+
 def _ago(minutes: float) -> str:
-    return "just now" if minutes < 1 else f"{minutes:.0f} min ago"
+    return "just now" if minutes < 1 else f"{_dur(minutes)} ago"
 
 
-def _train_option(t: dict) -> str:
-    name = f" {t['name']}" if t.get("name") else ""
-    if "delay" not in t:  # timetable only: no live status to report
-        return f"{t['departs']}{name}"
-    status = "on time" if not t["delay"] else f"running {t['delay']} min late"
-    return f"{t['departs']}{name} ({status})"
+def _dur(minutes: float) -> str:
+    """75 -> '1 h 15 min', 60 -> '1 h', 40 -> '40 min'."""
+    total = round(minutes)
+    h, m = divmod(total, 60)
+    if not h:
+        return f"{m} min"
+    return f"{h} h" if not m else f"{h} h {m} min"
+
+
+def _next_time(hhmm: str, after: datetime) -> datetime:
+    """The first time-of-day `hhmm` at or after `after` (trains run daily-ish)."""
+    h, m = map(int, hhmm.split(":"))
+    t = after.replace(hour=h, minute=m, second=0, microsecond=0)
+    return t if t >= after else t + timedelta(days=1)

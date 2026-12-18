@@ -1,14 +1,14 @@
 {
   "label": "RECORDED 17-18 Dec 2026",
   "simulated": false,
-  "about": "Real delays recorded every 15 min from RailRadar (time, station, delay only). 12556 Gorakhdham SF Express New Delhi -> Kanpur, then 19725 Khatipura - Darbhanga Amrit Bharat Express Kanpur -> Gorakhpur. Timetable: 12556 due at Kanpur 03:00, 19725 leaves Kanpur 07:30.",
+  "about": "Real delays recorded every 15 min from RailRadar (time, station, delay only). 12556 Gorakhdham SF Express New Delhi -> Kanpur, then 19725 Khatipura - Darbhanga Amrit Bharat Express Kanpur -> Darbhanga (12556 ends at Gorakhpur, so the change at Kanpur is needed). Timetable: 12556 due at Kanpur 03:00, 19725 leaves Kanpur 07:30.",
   "start": "2026-12-17T21:30:00+05:30",
   "trip": {
     "train1": "12556",
     "train2": "19725",
     "junction": "CNB",
     "junction_name": "Kanpur Central",
-    "destination": "Gorakhpur",
+    "destination": "Darbhanga",
     "arr1": "2026-12-18T03:00:00+05:30",
     "dep2": "2026-12-18T07:30:00+05:30",
     "transfer_min": 26
@@ -19,12 +19,12 @@
       "name": "19623 Madar - Darbhanga Amrit Bharat"
     },
     {
-      "departs": "13:05",
-      "name": "15066 Gorakhpur Express"
+      "departs": "18:00",
+      "name": "02570 Darbhanga Clone Special"
     },
     {
-      "departs": "17:00",
-      "name": "15003 Chauri Chaura Express"
+      "departs": "18:15",
+      "name": "12566 Bihar Sampark Kranti"
     }
   ],
   "reports": [

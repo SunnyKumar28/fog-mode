@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from fogmode.engine import assess, transfer_minutes
-from fogmode.models import AT_RISK, LIKELY_MISSED, ON_TRACK, WATCHING, Report, Trip
+from fogmode.models import AT_RISK, LIKELY_MISSED, LOST_TRACK, ON_TRACK, WATCHING, Report, Trip
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -174,3 +174,21 @@ def test_state_matches_margin_and_range(delay):
         ON_TRACK if m - r >= 0 else WATCHING if m >= 0 else AT_RISK if m + r >= 0 else LIKELY_MISSED
     )
     assert result.state == expected
+
+
+# --- data going quiet near departure ------------------------------------------
+
+
+def test_silence_near_departure_sends_one_lost_track_email():
+    t = trip(state=AT_RISK, emails_sent=[AT_RISK])
+    result = assess(t, train1(("19:00", 50), ("19:10", 55)), at("19:50"))  # 40 min of silence
+    assert result.stale
+    assert result.email == LOST_TRACK
+    t.emails_sent.append(LOST_TRACK)
+    assert assess(t, train1(("19:00", 50), ("19:10", 55)), at("20:00")).email is None
+
+
+def test_silence_while_safe_or_far_from_departure_stays_quiet():
+    quiet = train1(("15:00", 0), ("15:10", 0))
+    assert assess(trip(state=ON_TRACK), quiet, at("19:50")).email is None  # was safe
+    assert assess(trip(state=AT_RISK), quiet, at("16:00")).email is None  # 5 h to go

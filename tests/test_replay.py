@@ -7,7 +7,7 @@ from pathlib import Path
 from fogmode.engine import MAX_EMAILS
 from fogmode.feed import ReplayFeed
 from fogmode.messages import alert_email, card_line
-from fogmode.models import AT_RISK, LIKELY_MISSED, ON_TRACK, Assessment, Report, Trip
+from fogmode.models import AT_RISK, LIKELY_MISSED, LOST_TRACK, ON_TRACK, Assessment, Report, Trip
 from fogmode.tracker import replay
 
 RECORDINGS = Path(__file__).parents[1] / "recordings"
@@ -76,13 +76,27 @@ def _result(**changes) -> Assessment:
 
 
 def test_alert_email_says_why_and_what_to_do():
-    next_trains = [{"departs": "00:55", "delay": 30}, {"departs": "02:10", "delay": 0}]
+    next_trains = [
+        {"departs": "23:45", "name": "early"},  # gone before train 1 can arrive: dropped
+        {"departs": "00:55", "delay": 30},
+        {"departs": "02:10", "delay": 0},
+    ]
     subject, body = alert_email(TRIP, _result(), LATEST, NOW, next_trains)
-    assert subject == "Your Kanpur Central connection is at risk"
-    assert "95 min late at Aligarh 12 min ago" in body
-    assert "leaves Kanpur Central at 23:40 and is on time so far" in body
-    assert "Margin: -15 min (±25)" in body
-    assert "Next trains to Gorakhpur: 00:55 (running 30 min late), 02:10 (on time)" in body
+    assert subject == "At risk: you may miss 15004 at Kanpur Central (leaves 23:40 Fri)"
+    assert "Don't cancel anything yet." in body
+    # Clock times, not minute counts.
+    assert (
+        "12004 is expected at Kanpur Central around 23:55 (due 22:00, about 1 h 55 min late)"
+        in body
+    )
+    assert "15004 is due to leave Kanpur Central at 23:40 Fri and is on time so far" in body
+    # The margin and its range, in words.
+    assert "you'd be about 15 min short, but this can move about 25 min either way" in body
+    assert "Last report from 12004: 12 min ago, near Aligarh, 1 h 35 min late." in body
+    assert "- 00:55, running 30 min late: works if 12004 is in by 00:35" in body
+    assert "- 02:10: works if 12004 is in by 01:50" in body
+    assert "early" not in body
+    assert "Margin" not in body
     assert "not affiliated with Indian Railways" in body
 
 
@@ -90,14 +104,29 @@ def test_email_does_not_guess_about_trains_it_has_not_checked():
     next_trains = [{"departs": "08:05", "name": "19623"}]
     _, body = alert_email(TRIP, _result(check_train2=False), LATEST, NOW, next_trains)
     assert "on time" not in body
-    assert "leaves Kanpur Central at 23:40. We start checking it 2 hours before" in body
-    assert "Next trains to Gorakhpur: 08:05 19623." in body
+    assert "due to leave Kanpur Central at 23:40 Fri. We follow it live from 21:40." in body
+    assert "- 08:05 19623: works if 12004 is in by 07:45" in body
+
+
+def test_late_second_train_shows_its_new_time():
+    _, body = alert_email(TRIP, _result(delay2_min=75), LATEST, NOW, [])
+    assert "15004 is running about 1 h 15 min late, so it should leave" in body
+    assert "around 00:55 instead of 23:40" in body
+
+
+def test_lost_track_email_says_we_cannot_tell():
+    result = _result(email=LOST_TRACK, stale=True, data_age_min=50)
+    subject, body = alert_email(TRIP, result, LATEST, NOW, [], status_url="https://x/t/1")
+    assert subject == "We've lost track of 12004: check your change at Kanpur Central"
+    assert "for 50 min, so we can't tell if you'll make 15004" in body
+    assert "Please check NTES or call 139 now." in body
+    assert "Live status: https://x/t/1" in body
 
 
 def test_real_night_ends_safe():
     # 12556 reached Kanpur ~4 h late, but 19725 left ~1 h late too: connection made.
     steps = list(
-        replay(ReplayFeed.load(RECORDINGS / "recorded-delhi-kanpur-gorakhpur-2026-12-18.json"))
+        replay(ReplayFeed.load(RECORDINGS / "recorded-delhi-kanpur-darbhanga-2026-12-18.json"))
     )
     emails = [result.email for _, result, _ in steps if result.email]
     assert emails == [AT_RISK, ON_TRACK]
@@ -113,12 +142,12 @@ def test_back_on_track_email_has_no_next_trains():
         [{"departs": "00:55"}],
     )
     assert subject.startswith("Back on track")
-    assert "Next trains" not in body
+    assert "later trains" not in body
 
 
 def test_replay_label_goes_in_the_subject():
     subject, _ = alert_email(TRIP, _result(email=LIKELY_MISSED), LATEST, NOW, [], label="SIMULATED")
-    assert subject == "[SIMULATED] You will likely miss train 15004 at Kanpur Central"
+    assert subject == "[SIMULATED] Likely missed: 15004 at Kanpur Central (leaves 23:40 Fri)"
 
 
 def test_card_line_shows_data_age_and_place():

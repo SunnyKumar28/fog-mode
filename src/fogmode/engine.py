@@ -11,6 +11,7 @@ from .models import (
     ALERT_STATES,
     AT_RISK,
     LIKELY_MISSED,
+    LOST_TRACK,
     ON_TRACK,
     SEVERITY,
     WATCHING,
@@ -28,6 +29,7 @@ CHECK_CALM_MIN = 20
 CHECK_CLOSE_MIN = 10
 CLOSE_TO_CHANGE_MIN = 90
 TRAIN2_WINDOW_MIN = 120
+LOST_TRACK_WINDOW_MIN = 90  # data silence this close to departure gets one email
 GLITCH_DROP_MIN = 20  # a delay falling more than this...
 GLITCH_WINDOW_MIN = 30  # ...within this many minutes is treated as a glitch
 
@@ -56,9 +58,12 @@ def assess(trip: Trip, reports: list[Report], now: datetime) -> Assessment:
         state = _next_state(trip, train1, train2, now, latest.state, needed)
 
     email = None
+    room = len(trip.emails_sent) < MAX_EMAILS
     if state != trip.state and _worth_an_email(trip.state, state):
-        if state not in trip.emails_sent and len(trip.emails_sent) < MAX_EMAILS:
+        if state not in trip.emails_sent and room:
             email = state
+    elif stale and _lost_track(trip, to_departure, latest.age) and room:
+        email = LOST_TRACK  # silence would look like "all fine": say we can't tell
 
     to_change = _minutes(trip.arr1 - now) + latest.delay1
     close = SEVERITY[state] >= SEVERITY[WATCHING] or to_change <= CLOSE_TO_CHANGE_MIN
@@ -179,6 +184,16 @@ def _fresh_readings(trip, train1, train2, now, needed: int) -> list[_Reading] | 
             return None
         readings.append(_reading(trip, upto1, upto2, now))
     return readings
+
+
+def _lost_track(trip: Trip, to_departure: float, age: float | None) -> bool:
+    """Data went quiet close to departure while the trip was not clearly safe."""
+    return (
+        age is not None  # we did have reports; this is not "train not started"
+        and 0 <= to_departure <= LOST_TRACK_WINDOW_MIN
+        and trip.state != ON_TRACK
+        and LOST_TRACK not in trip.emails_sent
+    )
 
 
 def _worth_an_email(old: str, new: str) -> bool:

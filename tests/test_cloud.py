@@ -11,7 +11,7 @@ from fogmode.store import TripRecord, dump, load
 from fogmode.tracker import replay
 
 REAL_NIGHT = (
-    Path(__file__).parents[1] / "recordings/recorded-delhi-kanpur-gorakhpur-2026-12-18.json"
+    Path(__file__).parents[1] / "recordings/recorded-delhi-kanpur-darbhanga-2026-12-18.json"
 )
 T0 = datetime(2026, 12, 20, 10, 0, tzinfo=UTC)
 
@@ -72,7 +72,7 @@ def test_cloud_replay_matches_local_replay_exactly():
     assert states == local
     subjects = [subject for _, subject, _ in cloud.emails]
     assert len(subjects) == 2
-    assert "connection is at risk" in subjects[0]
+    assert "At risk: you may miss 19725 at Kanpur Central" in subjects[0]
     assert subjects[1].startswith("[RECORDED 17-18 Dec 2026] Back on track")
     assert load(cloud.saved["t1"]).trip.emails_sent == [AT_RISK, ON_TRACK]
 

@@ -12,6 +12,9 @@ LIKELY_MISSED = "LIKELY_MISSED"
 SEVERITY = {ON_TRACK: 0, WATCHING: 1, AT_RISK: 2, LIKELY_MISSED: 3}
 ALERT_STATES = (AT_RISK, LIKELY_MISSED)
 
+# Not a state: the one email we send when the data goes quiet near departure.
+LOST_TRACK = "LOST_TRACK"
+
 
 @dataclass
 class Trip:
