@@ -19,7 +19,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from fogmode import api  # noqa: E402
+from fogmode import api, push  # noqa: E402
 from fogmode.cloud import LIVE_SLOTS, check_trip  # noqa: E402
 from fogmode.config import load_env_file  # noqa: E402
 from fogmode.feed import LiveFeed  # noqa: E402
@@ -74,6 +74,26 @@ class LocalCloud:
 
     def finish(self, rec):
         print(f"trip {rec.trip_id} finished", flush=True)
+
+    # Phone notifications go out for real: localhost counts as a secure site, so
+    # a browser on this laptop can subscribe and will ring.
+    def vapid_key(self):
+        if not hasattr(self, "_vapid"):
+            self._vapid = push.new_private_key()
+        return self._vapid
+
+    def pushes(self, trip_id):
+        return list(getattr(self, "devices", {}).get(trip_id, []))
+
+    def save_pushes(self, trip_id, subs):
+        self.devices = getattr(self, "devices", {}) | {trip_id: list(subs)}
+
+    def drop_push(self, trip_id, endpoint):
+        self.save_pushes(trip_id, [s for s in self.pushes(trip_id) if s["endpoint"] != endpoint])
+
+    def notify(self, sub, message, urgent=True):
+        print(f"=== PUSH: {message['title']}", flush=True)
+        push.send(sub, message, self.vapid_key(), "mailto:fog-mode@example.com", urgent)
 
     def timetable(self, train):
         if train not in self.timetables:

@@ -16,10 +16,11 @@ import os
 import urllib.error
 from datetime import UTC, datetime, timedelta
 
+from . import push
 from .engine import train1_so_far
 from .feed import LiveFeed, ReplayFeed
 from .messages import alert_email
-from .models import Assessment
+from .models import ON_TRACK, Assessment
 from .setup import SetupError
 from .store import TripRecord, dump, load
 from .tracker import run_check
@@ -99,7 +100,27 @@ def _check(rec: TripRecord, cloud, real_now: datetime) -> Assessment:
             rec.trip.emails_sent.pop()
             rec.trip.state = state_before
             raise
+        buzz(cloud, rec.trip_id, subject, body.split("\n", 1)[0], urgent=result.email != ON_TRACK)
     return result
+
+
+def buzz(cloud, trip_id: str, title: str, text: str, urgent: bool = True) -> int:
+    """Ring every device that asked for notifications; returns how many got it.
+
+    Best effort: the email already went out, so a failed push never undoes it.
+    """
+    message = {"title": title, "body": text, "url": cloud.status_url(trip_id), "tag": trip_id}
+    message["urgent"] = urgent
+    sent = 0
+    for sub in cloud.pushes(trip_id):
+        try:
+            cloud.notify(sub, message, urgent)
+            sent += 1
+        except push.Gone:
+            cloud.drop_push(trip_id, sub["endpoint"])
+        except Exception:
+            log.exception("push failed for trip %s", trip_id)
+    return sent
 
 
 def _feed_and_clock(rec: TripRecord, real_now: datetime, cloud):
@@ -143,6 +164,7 @@ class AwsCloud:
         self.ssm = boto3.client("ssm")
         self.check_arn = check_arn or os.environ["CHECK_FUNCTION_ARN"]
         self._api_key = None
+        self._vapid = None
 
     # trips
 
@@ -154,8 +176,9 @@ class AwsCloud:
         self.table.put_item(Item={"trip_id": rec.trip_id, "data": dump(rec)})
 
     def finish(self, rec: TripRecord) -> None:
-        """The trip is over: remove its email topic and free its live slot."""
+        """The trip is over: remove its email topic, its devices and its live slot."""
         try:
+            self.table.delete_item(Key={"trip_id": f"push#{rec.trip_id}"})
             if rec.subscription:
                 self.sns.delete_topic(TopicArn=_topic(rec.subscription))
             if rec.replay is None:
@@ -301,6 +324,44 @@ class AwsCloud:
 
     def send(self, subscription: str, subject: str, body: str) -> None:
         self.sns.publish(TopicArn=_topic(subscription), Subject=_subject(subject), Message=body)
+
+    # push notifications
+
+    def vapid_key(self) -> str:
+        """The server's push signing key, made on first use and kept in the table."""
+        if self._vapid is None:
+            item = self.table.get_item(Key={"trip_id": "config#vapid"}).get("Item")
+            if item is None:
+                try:
+                    self.table.put_item(
+                        Item={"trip_id": "config#vapid", "pem": push.new_private_key()},
+                        ConditionExpression="attribute_not_exists(trip_id)",
+                    )
+                except self.failed:
+                    pass  # another request made it first: use theirs
+                item = self.table.get_item(Key={"trip_id": "config#vapid"}, ConsistentRead=True)
+                item = item["Item"]
+            self._vapid = item["pem"]
+        return self._vapid
+
+    def pushes(self, trip_id: str) -> list[dict]:
+        item = self.table.get_item(Key={"trip_id": f"push#{trip_id}"}).get("Item")
+        return json.loads(item["subs"]) if item else []
+
+    def save_pushes(self, trip_id: str, subs: list[dict]) -> None:
+        # Kept apart from the trip record, so a running check can't overwrite it.
+        expires = int((datetime.now(UTC) + timedelta(days=4)).timestamp())
+        self.table.put_item(
+            Item={"trip_id": f"push#{trip_id}", "subs": json.dumps(subs), "expires": expires}
+        )
+
+    def drop_push(self, trip_id: str, endpoint: str) -> None:
+        subs = self.pushes(trip_id)
+        self.save_pushes(trip_id, [s for s in subs if s["endpoint"] != endpoint])
+
+    def notify(self, sub: dict, message: dict, urgent: bool = True) -> None:
+        site = os.environ.get("SITE_URL") or "mailto:fog-mode@example.com"
+        push.send(sub, message, self.vapid_key(), subject=site, urgent=urgent)
 
     # schedule
 

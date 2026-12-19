@@ -1,0 +1,2 @@
+# Packaged into the Lambda functions by `sam build`. boto3 comes with the runtime.
+cryptography==46.0.5  # Web Push encryption and signing (fogmode/push.py)

@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fog Mode</title>
-<meta name="description" content="Two trains, one change. Fog Mode watches both overnight and emails you only if your connection is really at risk.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="theme-color" content="#0f1b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Changing trains on a foggy night? Fog Mode watches both trains and emails you only if your connection is really at risk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -12,7 +17,7 @@
   :root {
     --bg: #f3f5f8; --card: #ffffff; --ink: #101a24; --muted: #5a6876; --line: #dfe5ec; --soft: #eef2f6;
     --accent: #1d5fd1; --accent-ink: #ffffff; --accent-soft: #e6eefc;
-    --night: #0f1b2b; --night-ink: #e9f0f8; --night-muted: #9fb0c3;
+    --night: #0f1b2b; --night-ink: #e9f0f8; --night-muted: #a9b8c9;
     --ok: #157a46; --watch: #8a6400; --risk: #c2540a; --miss: #c0261b;
     --ok-bg: #e5f5ec; --watch-bg: #fbf3d6; --risk-bg: #fdeddd; --miss-bg: #fde6e3;
     --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
@@ -23,16 +28,16 @@
     :root {
       --bg: #0b121a; --card: #121c27; --ink: #e8eef4; --muted: #96a5b4; --line: #243241; --soft: #172331;
       --accent: #6ea8ff; --accent-ink: #08111b; --accent-soft: #15253d;
-      --night: #0a1520; --night-ink: #e9f0f8; --night-muted: #9fb0c3;
+      --night: #0a1520; --night-ink: #e9f0f8; --night-muted: #a9b8c9;
       --ok: #5ad398; --watch: #e8c44e; --risk: #f6a25b; --miss: #ff8678;
       --ok-bg: #10291d; --watch-bg: #2a2410; --risk-bg: #2f1e10; --miss-bg: #321513;
     }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
   [hidden] { display: none !important; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
   .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
 
@@ -42,115 +47,135 @@
   .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.2rem;
            color: inherit; text-decoration: none; }
   .brand svg { width: 28px; height: 28px; }
-  .pill { font-size: 0.78rem; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-          border: 1px solid rgba(255,255,255,0.18); color: var(--night-muted); white-space: nowrap; }
+  nav { display: flex; align-items: center; gap: 20px; font-size: 0.92rem; }
+  nav a { color: var(--night-muted); text-decoration: none; font-weight: 500; }
+  nav a:hover { color: var(--night-ink); }
 
   /* --- hero ---------------------------------------------------------------- */
-  .hero { position: relative; overflow: hidden; background: var(--night); color: var(--night-ink); padding: 28px 0 56px; }
+  .hero { position: relative; overflow: hidden; background: var(--night); color: var(--night-ink); padding: 40px 0 64px; }
   .fog { position: absolute; inset: -20%; pointer-events: none; }
-  .fog i { position: absolute; border-radius: 50%; filter: blur(48px); opacity: 0.22; background: #c9d6e6;
+  .fog i { position: absolute; border-radius: 50%; filter: blur(48px); opacity: 0.2; background: #c9d6e6;
            animation: drift 38s ease-in-out infinite alternate; }
-  .fog i:nth-child(1) { width: 60%; height: 40%; left: -10%; top: 35%; }
-  .fog i:nth-child(2) { width: 50%; height: 35%; left: 45%; top: 55%; animation-duration: 46s; opacity: 0.16; }
-  .fog i:nth-child(3) { width: 40%; height: 30%; left: 20%; top: 70%; animation-duration: 30s; opacity: 0.12; }
+  .fog i:nth-child(1) { width: 60%; height: 40%; left: -10%; top: 40%; }
+  .fog i:nth-child(2) { width: 50%; height: 35%; left: 45%; top: 60%; animation-duration: 46s; opacity: 0.14; }
   @keyframes drift { to { transform: translateX(12%); } }
-  @media (prefers-reduced-motion: reduce) { .fog i { animation: none; } }
-  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
-  .kicker { color: var(--night-muted); font-weight: 600; font-size: 0.95rem; margin: 0 0 12px; }
-  .hero h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); line-height: 1.02; font-weight: 800; }
+  @media (prefers-reduced-motion: reduce) { .fog i { animation: none; } html { scroll-behavior: auto; } }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1fr 440px; gap: 48px; align-items: start; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.04; font-weight: 800; margin-top: 24px; }
   .hero h1 em { font-style: normal; color: #9cc3ff; }
-  .hero .lead { color: var(--night-muted); font-size: 1.1rem; margin: 16px 0 24px; max-width: 34em; }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700;
-         padding: 13px 18px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none; }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); }
-  .btn.ghost { background: transparent; color: var(--night-ink); border: 1px solid rgba(255,255,255,0.25); }
-  .btn:disabled { opacity: 0.55; cursor: default; }
-  .btn:focus-visible, input:focus-visible, select:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .hero .lead { color: var(--night-muted); font-size: 1.12rem; margin: 18px 0 26px; max-width: 32em; }
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .ticks li { display: flex; gap: 12px; align-items: flex-start; }
+  .ticks svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+  .ticks b { color: var(--night-ink); }
+  .ticks span { color: var(--night-muted); }
 
-  /* the email preview in the hero */
-  .mail { background: #ffffff; color: #101a24; border-radius: 16px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-          font-size: 0.92rem; transform: rotate(-1deg); }
-  .mail .from { display: flex; justify-content: space-between; color: #5a6876; font-size: 0.78rem; margin-bottom: 8px; }
-  .mail .subj { font-weight: 700; margin-bottom: 10px; }
-  .mail .tagline { display: inline-block; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
-                   color: #c2540a; background: #fdeddd; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
-  .mail ul { margin: 0; padding-left: 18px; color: #2b3947; } .mail li { margin: 5px 0; }
-  .mail .foot { margin-top: 10px; font-size: 0.75rem; color: #5a6876; }
-  .mail-cap { color: var(--night-muted); font-size: 0.8rem; margin-top: 12px; text-align: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700;
+         padding: 13px 18px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none; min-height: 48px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.quiet { background: var(--card); color: var(--accent); border: 1px solid var(--line); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, .seg button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* --- form card ----------------------------------------------------------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .formcard { color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  .formcard h2 { font-size: 1.35rem; }
+  .formcard .sub { color: var(--muted); font-size: 0.92rem; margin: 4px 0 4px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.93rem; }
+  .hint { color: var(--muted); font-size: 0.86rem; font-weight: 400; }
+  input, select { width: 100%; font: inherit; color: var(--ink); background: var(--soft); border: 1px solid var(--line);
+                  border-radius: 12px; padding: 11px 13px; min-height: 48px; }
+  input::placeholder { color: var(--muted); opacity: 0.8; }
+  .echo { font-size: 0.88rem; margin-top: 4px; min-height: 1.2em; color: var(--muted); }
+  .echo.good { color: var(--ok); } .echo.bad { color: var(--miss); }
+  .error { color: var(--miss); margin-top: 10px; font-weight: 500; min-height: 1em; font-size: 0.93rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .wide { width: 100%; margin-top: 16px; }
+  .step { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; margin: 20px 0 0;
+          padding-top: 16px; border-top: 1px solid var(--line); }
+  .step:first-of-type { border-top: 0; padding-top: 0; margin-top: 16px; }
+  .step b { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center;
+            background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { font: inherit; font-size: 0.88rem; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--line);
+                background: var(--soft); color: var(--ink); cursor: pointer; min-height: 48px; }
+  .seg button small { display: block; color: var(--muted); font-size: 0.76rem; }
+  .seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  .fine { color: var(--muted); font-size: 0.8rem; margin: 10px 0 0; text-align: center; }
 
   /* --- sections ------------------------------------------------------------ */
-  section.block { padding: 40px 0 8px; }
-  .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
-  .block h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 8px; }
-  .sub { color: var(--muted); margin: 0 0 20px; max-width: 42em; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  section.block { padding: 64px 0 0; }
+  .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .block h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); margin-bottom: 10px; }
+  .block .sub { color: var(--muted); margin: 0 0 24px; max-width: 40em; font-size: 1.05rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 
-  /* judge path */
-  .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: -32px; position: relative;
-           box-shadow: 0 10px 30px rgba(16,26,36,0.08); }
-  .judge h2 { font-size: 1.4rem; }
-  .steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; }
-  .steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin: 10px 0; }
-  .steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-                      background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 0.85rem; }
+  .how .num { font-family: var(--display); font-weight: 800; font-size: 2rem; color: var(--accent); line-height: 1; }
+  .how h3, .feat h3 { font-size: 1.1rem; margin: 12px 0 6px; }
+  .how .card p, .feat p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .feat .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .feat .ico svg { width: 22px; height: 22px; }
+
+  /* example email */
+  .mail { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; font-size: 0.93rem;
+          box-shadow: 0 16px 40px rgba(16,26,36,0.08); }
+  .mail .from { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.8rem;
+                padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .mail .badge { display: inline-block; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+                 color: var(--risk); background: var(--risk-bg); padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+  .mail .subj { font-weight: 700; font-size: 1.02rem; margin-bottom: 10px; }
+  .mail ul { margin: 0; padding-left: 18px; } .mail li { margin: 6px 0; }
+  .mail .foot { margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
+  .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+  .points li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+  .points .n { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+               display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; }
+  .points b { display: block; } .points span { color: var(--muted); }
+
+  /* sample trip band */
+  .sample { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
+  .sample h2 { font-size: 1.5rem; margin-bottom: 6px; }
+  .sample p { margin: 0; color: var(--muted); }
+  .sample form { display: flex; gap: 8px; }
+  .sample form input { flex: 1; }
+
+  /* faq */
+  .faq { display: grid; gap: 10px; max-width: 760px; }
+  .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+  .faq summary { cursor: pointer; font-weight: 600; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--accent); font-weight: 700; font-size: 1.2rem; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq p { margin: 0 0 16px; color: var(--muted); }
+
+  footer { color: var(--muted); font-size: 0.85rem; padding: 56px 0 48px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 20px; }
+
+  /* --- status -------------------------------------------------------------- */
+  #status { padding: 28px 0 8px; }
   .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
-         padding: 4px 9px; border-radius: 999px; text-transform: uppercase; }
-  .tag.replay { background: var(--watch-bg); color: var(--watch); }
+         padding: 4px 10px; border-radius: 999px; text-transform: uppercase; background: var(--soft); color: var(--muted); }
   .tag.live { background: var(--ok-bg); color: var(--ok); }
   .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .tag.live .dot { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.25; } }
-
-  label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 0.95rem; }
-  .hint { color: var(--muted); font-size: 0.88rem; font-weight: 400; }
-  input, select { width: 100%; font: inherit; color: var(--ink); background: var(--soft); border: 1px solid var(--line);
-                  border-radius: 12px; padding: 12px 13px; min-height: 48px; }
-  input::placeholder { color: var(--muted); opacity: 0.8; }
-  .echo { font-size: 0.9rem; margin-top: 6px; min-height: 1.3em; color: var(--muted); }
-  .echo.good { color: var(--ok); } .echo.bad { color: var(--miss); }
-  .error { color: var(--miss); margin-top: 10px; font-weight: 500; min-height: 1em; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .wide { width: 100%; margin-top: 18px; }
-
-  /* trip form */
-  .leg { border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px 16px; margin-top: 14px; }
-  .leg legend { font-family: var(--display); font-weight: 800; padding: 0 6px; display: flex; align-items: center; gap: 8px; }
-  .leg legend b { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center;
-                  background: var(--accent); color: var(--accent-ink); font-size: 0.8rem; }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .seg button { font: inherit; font-size: 0.9rem; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line);
-                background: var(--soft); color: var(--ink); cursor: pointer; min-height: 48px; }
-  .seg button small { display: block; color: var(--muted); font-size: 0.78rem; }
-  .seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
-
-  /* how and why */
-  .how .num { font-family: var(--display); font-weight: 800; font-size: 2rem; color: var(--accent); line-height: 1; }
-  .how h3 { font-size: 1.1rem; margin: 10px 0 6px; }
-  .how .card p, .rule p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  .rule .big { font-family: var(--display); font-weight: 800; font-size: 1.7rem; }
-  .rule h3 { font-size: 1rem; margin: 2px 0 4px; font-family: var(--body); letter-spacing: 0; }
-
-  /* AWS strip */
-  .aws { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
-  .aws .svc { flex: 1 1 140px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--card); }
-  .aws .svc b { display: block; font-size: 0.95rem; }
-  .aws .svc span { color: var(--muted); font-size: 0.85rem; }
-  .aws .arrow { align-self: center; color: var(--muted); font-weight: 700; }
-
-  footer { color: var(--muted); font-size: 0.85rem; padding: 40px 0 48px; }
-
-  /* --- status -------------------------------------------------------------- */
-  #status { padding: 24px 0 8px; }
-  .s-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .s-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
   .s-title { font-size: clamp(1.6rem, 4vw, 2.2rem); }
   .s-summary { color: var(--muted); margin: 4px 0 18px; }
   .confirm { border: 2px dashed var(--risk); background: var(--risk-bg); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
   .confirm b { color: var(--risk); }
-  .answer { border-radius: 20px; padding: 22px; border: 1px solid var(--line); background: var(--card); position: relative; overflow: hidden; }
+  .buzz { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .buzz .bell { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .buzz .bell svg { width: 26px; height: 26px; }
+  .buzz h3 { font-size: 1.1rem; margin-bottom: 2px; }
+  .buzz p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+  .buzz.on { border-color: var(--ok); }
+  .buzz.on .bell { background: var(--ok-bg); color: var(--ok); }
+  @media (max-width: 600px) { .buzz { grid-template-columns: auto 1fr; } .buzz .btn { grid-column: 1 / -1; } }
+  .answer { border-radius: 20px; padding: 22px 22px 22px 30px; border: 1px solid var(--line); background: var(--card); position: relative; overflow: hidden; }
   .answer::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--muted); }
   .answer .state { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em;
                    text-transform: uppercase; padding: 5px 11px; border-radius: 999px; background: var(--soft); color: var(--muted); }
@@ -178,7 +203,6 @@
   .two { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 16px; }
   .panel h3 { font-size: 1.05rem; margin-bottom: 12px; }
 
-  /* journey timeline */
   .tl { list-style: none; margin: 0; padding: 0; position: relative; }
   .tl::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
   .tl li { position: relative; padding: 0 0 18px 38px; }
@@ -190,7 +214,6 @@
   .tl .was { color: var(--muted); text-decoration: line-through; font-family: var(--mono); font-size: 0.88rem; margin-left: 6px; }
   .tl .what { color: var(--muted); font-size: 0.92rem; }
 
-  /* delay chart */
   .chart svg { width: 100%; height: auto; display: block; }
   .chart .axis { stroke: var(--line); stroke-width: 1; }
   .chart .lbl { fill: var(--muted); font: 11px var(--body); }
@@ -199,7 +222,6 @@
   .chart .pt { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
   .empty { color: var(--muted); font-size: 0.92rem; padding: 18px 0; }
 
-  /* emails */
   .mails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .slot { border: 1px dashed var(--line); border-radius: 12px; padding: 10px; text-align: center; font-size: 0.85rem; color: var(--muted); min-height: 66px; }
   .slot b { display: block; font-size: 0.9rem; }
@@ -209,7 +231,7 @@
   .slot.ON_TRACK { background: var(--ok-bg); border-color: var(--ok); } .slot.ON_TRACK b { color: var(--ok); }
   .slot.LOST_TRACK { background: var(--watch-bg); border-color: var(--watch); } .slot.LOST_TRACK b { color: var(--watch); }
 
-  .meta { display: grid; gap: 10px; font-size: 0.93rem; margin-top: 14px; }
+  .meta { display: grid; gap: 10px; font-size: 0.93rem; }
   .meta div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 9px; }
   .meta div:last-child { border-bottom: 0; padding-bottom: 0; }
   .meta span:first-child { color: var(--muted); }
@@ -217,19 +239,15 @@
   .ok { color: var(--ok); font-weight: 600; } .warn { color: var(--risk); font-weight: 600; }
   .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; padding: 0; cursor: pointer; text-decoration: underline; }
 
-  @media (max-width: 820px) {
-    .hero .wrap, .judge, .grid2, .two { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .hero .wrap, .grid2, .two, .sample { grid-template-columns: 1fr; }
     .grid3 { grid-template-columns: 1fr; }
-    .grid4 { grid-template-columns: 1fr 1fr; }
-    .mail { transform: none; }
-    .aws .arrow { display: none; }
-    .pill.hide-sm { display: none; }
-  }
-  @media (max-width: 420px) {
-    .row { grid-template-columns: 1fr; }
-    .seg { grid-template-columns: 1fr; }
-    .grid4 { grid-template-columns: 1fr; }
+    nav a.hide-sm { display: none; }
     .chart .lbl { font-size: 20px; }  /* SVG units: the chart is drawn 600 wide and shrunk */
+  }
+  @media (max-width: 440px) {
+    .row, .seg { grid-template-columns: 1fr; }
+    .sample form { flex-direction: column; }
   }
 </style>
 </head>
@@ -242,161 +260,171 @@
         <path d="M7 12h18M5 17h22M8 22h16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></svg>
       Fog Mode
     </a>
-    <span class="pill">Runs on AWS · Mumbai</span>
+    <nav>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#faq">Questions</a>
+      <a href="#sample">Try a sample</a>
+    </nav>
   </div>
 </header>
 
 <!-- ======================================================= setup ======= -->
 <div id="setup">
   <section class="hero">
-    <div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="fog" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap">
       <div>
-        <p class="kicker">For Indian Railways trips with one change · धुंध में भी कनेक्शन न छूटे</p>
-        <h1>Quiet all night.<br><em>One email</em> when your connection is at risk.</h1>
-        <p class="lead">In winter fog the first train can run hours late. Fog Mode watches both trains for you,
-          ignores the noise, and writes only when the numbers say you might miss the change, with what to do next.</p>
-        <div class="cta">
-          <a class="btn primary" href="#try">▶ Replay a real foggy night</a>
-          <a class="btn ghost" href="#watch">Watch my own trip</a>
-        </div>
+        <h1>Changing trains tonight?<br><em>Sleep.</em> We'll watch the fog.</h1>
+        <p class="lead">Fog Mode follows both of your trains through the night and emails you only if your
+          connection is really at risk, with how short you'd be and which later trains still work.</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d5fd1"/><path d="m7 12.5 3.2 3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>No app, no sign-up.</b> <span>Just your train numbers and an email.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d5fd1"/><path d="m7 12.5 3.2 3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Loud only when it matters.</b> <span>Your phone rings with the alert, plus an email. Usually there's none.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d5fd1"/><path d="m7 12.5 3.2 3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>For family too.</b> <span>Send the alerts to whoever is travelling.</span></div></li>
+        </ul>
       </div>
-      <div>
+
+      <form class="card formcard" id="trip-form" autocomplete="on">
+        <h2>Watch my trip</h2>
+        <p class="sub">For trips starting today, tomorrow or the day after.</p>
+
+        <div class="step"><b>1</b>First train</div>
+        <div class="row">
+          <div>
+            <label for="t1">Train number</label>
+            <input id="t1" class="mono" inputmode="numeric" maxlength="5" placeholder="12556" required>
+          </div>
+          <div>
+            <label for="date">Date on ticket</label>
+            <input id="date" type="date" required>
+          </div>
+        </div>
+        <div class="echo" id="t1-echo"></div>
+        <label for="board">Boarding station</label>
+        <select id="board" disabled required><option value="">Enter the train number first</option></select>
+
+        <div class="step"><b>2</b>Connecting train</div>
+        <label for="t2">Train number</label>
+        <input id="t2" class="mono" inputmode="numeric" maxlength="5" placeholder="19725" required>
+        <div class="echo" id="t2-echo"></div>
+        <label for="change">Where you change</label>
+        <select id="change" disabled required><option value="">Enter both trains first</option></select>
+        <label>Time you need to change platforms</label>
+        <div class="seg" role="group" aria-label="Pace">
+          <button type="button" data-pace="light" aria-pressed="false">Light bag<small>quick</small></button>
+          <button type="button" data-pace="luggage" aria-pressed="true">With luggage<small>usual</small></button>
+          <button type="button" data-pace="elderly_or_child">Elderly or child<small>extra time</small></button>
+        </div>
+
+        <div class="step"><b>3</b>Alerts</div>
+        <label for="email">Email <span class="hint">(yours, or a family member's)</span></label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="label">Trip name <span class="hint">(optional, e.g. "Maa's trip")</span></label>
+        <input id="label" maxlength="40">
+
+        <button class="btn primary wide" id="go" type="submit">Start watching</button>
+        <div class="error" id="form-error" role="alert"></div>
+        <p class="fine">Next, confirm your email and turn on phone notifications so an alert can wake you.
+          Alerts stop by themselves when your second train leaves.</p>
+      </form>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <!-- what you get -->
+    <section class="block">
+      <div class="grid2">
+        <div>
+          <p class="eyebrow">What you get</p>
+          <h2>One alert that wakes you, not a stream of updates</h2>
+          <p class="sub">When the numbers say you may miss your change, your phone rings and the email has everything you need to decide.</p>
+          <ul class="points">
+            <li><span class="n">1</span><div><b>How short you'd be</b><span>Minutes short or spare at the junction, and how much that could move.</span></div></li>
+            <li><span class="n">2</span><div><b>Where the train is now</b><span>The latest report from your first train and how late it's running.</span></div></li>
+            <li><span class="n">3</span><div><b>Your way out</b><span>Later trains to your destination that still work if you miss it.</span></div></li>
+          </ul>
+        </div>
         <div class="mail" aria-label="Example alert email">
-          <div class="from"><span>Fog Mode · alert 1 of at most 3</span><span>01:40</span></div>
-          <span class="tagline">At risk</span>
-          <div class="subj">You may miss 19725 at Kanpur Central (leaves 07:30 Fri)</div>
+          <div class="from"><span><b>Fog Mode</b> · Alert</span><span>01:40</span></div>
+          <span class="badge">At risk</span>
+          <div class="subj">You may miss 19725 at Kanpur Central (leaves 07:30)</div>
           <ul>
             <li>12556 is expected at Kanpur Central around <b>07:15</b> (due 03:00, about 4 h 15 min late).</li>
             <li>With about 26 min to change platforms you'd be about <b>11 min short</b>, but this can move about 34 min either way.</li>
             <li>If you miss it: <b>08:05 19623</b> to Darbhanga works if 12556 is in by 07:39.</li>
           </ul>
-          <div class="foot">Don't cancel anything yet. Confirm on NTES or call 139.</div>
+          <div class="foot">Don't cancel anything yet. Confirm on NTES or call 139 before you change plans.</div>
         </div>
-        <p class="mail-cap">The real alert from the night of 17–18 Dec 2026, recorded from live train data.</p>
       </div>
-    </div>
-  </section>
-
-  <div class="wrap">
-    <!-- judge path -->
-    <div class="card judge" id="try">
-      <div>
-        <span class="tag replay"><span class="dot"></span>Recorded data · played 20× faster</span>
-        <h2 style="margin-top:10px">See it work in about 10 minutes</h2>
-        <ol class="steps">
-          <li><span>Enter your email and press <b>Play the night</b>.</span></li>
-          <li><span>Open the email from <b>Fog Mode</b> (no-reply@sns.amazonaws.com; check spam) and tap <b>Confirm subscription</b>.</span></li>
-          <li><span>About 5 minutes later the <b>At risk</b> email arrives, then <b>Back on track</b>. The page below updates live.</span></li>
-        </ol>
-      </div>
-      <div>
-        <p style="margin:0 0 4px"><b>17–18 Dec 2026:</b> 12556 from New Delhi ran about four hours late into Kanpur Central,
-          where 19725 to Darbhanga was due to leave at 07:30.</p>
-        <label for="demo-email">Your email</label>
-        <input id="demo-email" type="email" placeholder="you@example.com" autocomplete="email">
-        <button class="btn primary wide" id="demo-go" type="button">▶ Play the night</button>
-        <div class="error" id="demo-error" role="alert"></div>
-      </div>
-    </div>
+    </section>
 
     <!-- how it works -->
-    <section class="block how">
+    <section class="block how" id="how">
       <p class="eyebrow">How it works</p>
-      <h2>Set it up before you sleep. Forget about it.</h2>
-      <div class="grid3" style="margin-top:18px">
-        <div class="card"><div class="num">1</div><h3>Tell us both trains</h3>
-          <p>Train numbers, where you board, where you change. We read the timetable and check the trains run that day.</p></div>
+      <h2>Set it up once. Forget about it.</h2>
+      <div class="grid3" style="margin-top:20px">
+        <div class="card"><div class="num">1</div><h3>Enter both trains</h3>
+          <p>We read the timetable, find where you change and check both trains run on your date.</p></div>
         <div class="card"><div class="num">2</div><h3>We watch through the night</h3>
-          <p>We check the first train's live position, more often as your change gets close, and the second train once it matters.</p></div>
-        <div class="card"><div class="num">3</div><h3>One clear email, only if needed</h3>
-          <p>How short you'd be, how sure we are, and later trains that still work. Never more than three emails.</p></div>
+          <p>We follow your first train's live position, more often as your change gets close, and the second train once it matters.</p></div>
+        <div class="card"><div class="num">3</div><h3>You hear from us only if needed</h3>
+          <p>An alert if your change is at risk, and an all-clear if things recover. Most trips need neither.</p></div>
       </div>
     </section>
 
-    <!-- real trip -->
-    <section class="block" id="watch">
-      <div class="grid2" style="align-items:start">
+    <!-- why trust it -->
+    <section class="block">
+      <p class="eyebrow">Built to stay quiet</p>
+      <h2>No false alarms at 3 am</h2>
+      <p class="sub">Live train data can be patchy. Fog Mode double-checks before it speaks.</p>
+      <div class="grid3">
+        <div class="card feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+          <h3>Two reports must agree</h3><p>A single odd reading never triggers an alert. Sudden jumps wait for the next report to confirm them.</p></div>
+        <div class="card feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+          <h3>Honest about uncertainty</h3><p>Every alert says how far the estimate could move, so you know how sure we are.</p></div>
+        <div class="card feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Tells you when it can't see</h3><p>If the train stops reporting close to your change, we say so instead of staying silent.</p></div>
+      </div>
+    </section>
+
+    <!-- sample trip -->
+    <section class="block" id="sample">
+      <div class="card sample">
         <div>
-          <p class="eyebrow">Your trip</p>
-          <h2>Watch my trip</h2>
-          <p class="sub">Works for a trip starting today, tomorrow or the day after.
-            Alerts can go to you or to a family member who is travelling.</p>
-          <span class="tag live"><span class="dot"></span>Live train data</span>
-          <p class="hint" style="margin-top:10px">Live positions come from RailRadar, which uses GPS from passengers' phones on board.
-            It can be late or missing; when it goes quiet near your change, we tell you instead of guessing.</p>
+          <h2>Not travelling soon? Try a sample trip.</h2>
+          <p>A foggy night with a long delay, sped up so the alert emails reach you in about 10 minutes.</p>
         </div>
-        <form class="card" id="trip-form" autocomplete="on">
-          <fieldset class="leg">
-            <legend><b>1</b>First train</legend>
-            <div class="row">
-              <div>
-                <label for="t1">Train number</label>
-                <input id="t1" class="mono" inputmode="numeric" maxlength="5" placeholder="12556" required>
-              </div>
-              <div>
-                <label for="date">Date on ticket</label>
-                <input id="date" type="date" required>
-              </div>
-            </div>
-            <div class="echo" id="t1-echo"></div>
-            <label for="board">Where you board it</label>
-            <select id="board" disabled required><option value="">Enter the train number first</option></select>
-          </fieldset>
-
-          <fieldset class="leg">
-            <legend><b>2</b>Connecting train</legend>
-            <label for="t2">Train number</label>
-            <input id="t2" class="mono" inputmode="numeric" maxlength="5" placeholder="19725" required>
-            <div class="echo" id="t2-echo"></div>
-            <label for="change">Where you change trains</label>
-            <select id="change" disabled required><option value="">Enter both trains first</option></select>
-            <label>How fast can you change platforms?</label>
-            <div class="seg" role="group" aria-label="Pace">
-              <button type="button" data-pace="light" aria-pressed="false">Light bag<small>quick</small></button>
-              <button type="button" data-pace="luggage" aria-pressed="true">With luggage<small>usual</small></button>
-              <button type="button" data-pace="elderly_or_child">Elderly or child<small>extra time</small></button>
-            </div>
-          </fieldset>
-
-          <fieldset class="leg">
-            <legend><b>3</b>Who gets the alert</legend>
-            <label for="email">Email <span class="hint">(yours, or a family member's)</span></label>
-            <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-            <label for="label">Name this trip <span class="hint">(optional, e.g. "Maa's trip")</span></label>
-            <input id="label" maxlength="40">
-          </fieldset>
-
-          <button class="btn primary wide" id="go" type="submit">Start watching</button>
-          <div class="error" id="form-error" role="alert"></div>
-        </form>
+        <div>
+          <form id="demo-form">
+            <input id="demo-email" type="email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+            <button class="btn primary" id="demo-go" type="submit">Send me a sample</button>
+          </form>
+          <div class="error" id="demo-error" role="alert"></div>
+        </div>
       </div>
     </section>
 
-    <!-- why it stays quiet -->
-    <section class="block">
-      <p class="eyebrow">Why you can trust the silence</p>
-      <h2>It only speaks when the evidence agrees</h2>
-      <p class="sub">Live train data is noisy. These rules keep a single bad reading from waking you up at 3 am.</p>
-      <div class="grid4">
-        <div class="card rule"><div class="big">2</div><h3>agreeing reports</h3><p>before any alert, and both must be fresh (under 30 min old).</p></div>
-        <div class="card rule"><div class="big">20 min</div><h3>jumps are held</h3><p>A sudden jump waits for the next report to confirm it.</p></div>
-        <div class="card rule"><div class="big">± range</div><h3>honest uncertainty</h3><p>Every email says how far the estimate could move.</p></div>
-        <div class="card rule"><div class="big">3</div><h3>emails at most</h3><p>Including "back on track", and a warning if the data goes quiet.</p></div>
-      </div>
-    </section>
-
-    <!-- AWS -->
-    <section class="block">
-      <p class="eyebrow">Built on AWS</p>
-      <h2>Serverless, pay-per-use, in Mumbai</h2>
-      <p class="sub">Nothing runs between checks. Each trip wakes itself up on a schedule and goes back to sleep.</p>
-      <div class="aws">
-        <div class="svc"><b>API Gateway</b><span>serves this page and the API</span></div><span class="arrow">→</span>
-        <div class="svc"><b>Lambda</b><span>plans the trip, runs each check</span></div><span class="arrow">→</span>
-        <div class="svc"><b>DynamoDB</b><span>trips, reports, limits</span></div><span class="arrow">→</span>
-        <div class="svc"><b>EventBridge Scheduler</b><span>wakes the next check</span></div><span class="arrow">→</span>
-        <div class="svc"><b>SNS</b><span>one topic per trip, email</span></div>
+    <!-- faq -->
+    <section class="block" id="faq">
+      <p class="eyebrow">Questions</p>
+      <h2>Good to know</h2>
+      <div class="faq" style="margin-top:20px">
+        <details><summary>Does it cost anything?</summary><p>No. There's nothing to install and no account to create.</p></details>
+        <details><summary>Will it wake me up?</summary>
+          <p>Yes, if you turn on notifications on your trip page. Your phone then rings with the alert, even with the browser closed.
+            On Android this works in Chrome. On iPhone, first tap Share, then "Add to Home Screen", and open Fog Mode from there.
+            You still get the email either way.</p></details>
+        <details><summary>Why do I have to confirm my email?</summary>
+          <p>So nobody can send alerts to an address that isn't theirs. Look for an email from Fog Mode (no-reply@sns.amazonaws.com; check spam) and tap Confirm subscription. We start watching once you do.</p></details>
+        <details><summary>Where does the train data come from?</summary>
+          <p>From RailRadar, which uses GPS from passengers' phones on board. It's usually close to live but can be late or missing, which is why we wait for reports to agree.</p></details>
+        <details><summary>Will it cancel or rebook my ticket?</summary>
+          <p>No. Fog Mode only informs you. Always confirm on NTES or call 139 before you change plans.</p></details>
+        <details><summary>When does it stop?</summary>
+          <p>As soon as your second train leaves. Nothing keeps running after your trip.</p></details>
       </div>
     </section>
   </div>
@@ -407,7 +435,7 @@
   <section id="status" hidden>
     <div class="s-head">
       <span class="tag" id="s-mode"></span>
-      <span class="tag" id="s-done" hidden style="background:var(--soft);color:var(--muted)">Trip finished</span>
+      <span class="tag" id="s-done" hidden>Trip finished</span>
     </div>
     <h1 class="s-title" id="s-label"></h1>
     <p class="s-summary" id="s-summary"></p>
@@ -415,6 +443,16 @@
     <div class="confirm" id="s-confirm" hidden>
       <b>One step left: confirm your email.</b> Open the email from <b>Fog Mode</b> (no-reply@sns.amazonaws.com; check spam)
       and tap <b>Confirm subscription</b>. We start watching the moment you do.
+    </div>
+
+    <div class="card buzz" id="buzz" hidden>
+      <div class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <div>
+        <h3 id="buzz-title">Ring my phone too</h3>
+        <p id="buzz-text">An email won't wake you up. Turn on notifications and this phone will ring with the same alert, even with the browser closed.</p>
+      </div>
+      <button class="btn primary" id="buzz-go" type="button">Turn on notifications</button>
     </div>
 
     <div class="answer" id="s-answer">
@@ -431,7 +469,7 @@
 
     <div class="two">
       <div class="card panel chart">
-        <h3>How late the first train is running</h3>
+        <h3>How late your first train is running</h3>
         <div id="s-chart"></div>
       </div>
       <div class="card panel">
@@ -444,15 +482,13 @@
       <div class="card panel">
         <h3>Emails <span class="hint" id="s-sent"></span></h3>
         <div class="mails" id="s-mails"></div>
-        <p class="hint" style="margin:10px 0 0">Empty slots are good news: Fog Mode stays quiet unless it has something useful to say.</p>
       </div>
       <div class="card panel">
-        <h3>Checks</h3>
+        <h3>Updates</h3>
         <div class="meta">
           <div><span>Alert email</span><span id="s-email"></span></div>
           <div><span>Last checked</span><span id="s-checked"></span></div>
-          <div><span>Last report from the first train</span><span id="s-report"></span></div>
-          <div><span>Checks so far</span><span id="s-checks" class="mono"></span></div>
+          <div><span>Latest train report</span><span id="s-report"></span></div>
         </div>
       </div>
     </div>
@@ -462,9 +498,11 @@
   </section>
 </div>
 
-<footer class="wrap">
-  Fog Mode is not affiliated with Indian Railways and never books or cancels for you. Always confirm on NTES or call 139.
-  Train data: RailRadar (GPS from passengers' phones on board), which can be late or missing. Built for AWS Winter Hacks 2026.
+<footer>
+  <div class="wrap">
+    <span>Fog Mode is not affiliated with Indian Railways and never books or cancels for you. Always confirm on NTES or call 139.</span>
+    <span>Train data: RailRadar · Runs on AWS</span>
+  </div>
 </footer>
 
 <script>
@@ -538,7 +576,8 @@ $("trip-form").addEventListener("submit", async (ev) => {
   finally { $("go").disabled = false; }
 });
 
-$("demo-go").addEventListener("click", async () => {
+$("demo-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
   $("demo-go").disabled = true; $("demo-error").textContent = "";
   try { started(await api("/api/demo", {email: $("demo-email").value.trim()})); }
   catch (e) { $("demo-error").textContent = e.message; }
@@ -567,18 +606,19 @@ async function showStatus(id) {
 }
 
 function render(v) {
-  const replay = v.mode === "REPLAY";
-  $("s-mode").className = `tag ${replay ? "replay" : "live"}`;
+  const sample = v.mode === "REPLAY";
+  $("s-mode").className = "tag live";
+  $("s-mode").hidden = sample;  // the title already says "Sample trip"
   $("s-mode").innerHTML = "";
-  $("s-mode").append(el("span", "dot"), replay ? "Replay · recorded data, 20× faster" : "Live · RailRadar");
+  $("s-mode").append(el("span", "dot"), "Live");
+  if (v.done) $("buzz").hidden = true;
   $("s-done").hidden = !v.done;
-  $("s-label").textContent = (replay ? (v.label || "").replace(/^RECORDED\s*/i, "Foggy night of ") : v.label) || "Your trip";
+  $("s-label").textContent = v.label || "Your trip";
   $("s-summary").textContent = v.summary;
   $("s-confirm").hidden = v.email_confirmed || v.done;
 
   const a = v.assessment, known = a && v.state !== "NO_DATA";
-  const state = known ? v.state : "";
-  $("s-answer").className = `answer ${state}`;
+  $("s-answer").className = `answer ${known ? v.state : ""}`;
   $("s-tag").textContent = v.state_label || (v.email_confirmed ? "Starting…" : "Waiting for you");
   $("s-headline").textContent =
     v.done && !v.email_confirmed ? "Stopped: the email was never confirmed, so we couldn't alert you."
@@ -596,7 +636,7 @@ function render(v) {
     $("s-pm").textContent = `at ${v.journey.junction}, give or take ${r} min`;
     // The figure is the latest estimate; the state moves only on agreeing fresh reports.
     const alert = v.state === "AT_RISK" || v.state === "LIKELY_MISSED";
-    if (!alert && m < 0 && !v.done) $("s-pm").textContent += ". Latest estimate only: we alert once a second fresh report agrees.";
+    if (!alert && m < 0 && !v.done) $("s-pm").textContent += ". Latest estimate: we alert once a second report confirms it.";
     const pos = (x) => `${Math.min(100, Math.max(0, (x + 120) / 240 * 100))}%`;
     $("s-mark").style.left = pos(m);
     $("s-band").style.left = pos(m - r);
@@ -615,7 +655,6 @@ function render(v) {
     : v.last_checked_min < 1 ? "Just now" : `${v.last_checked_min} min ago`;
   const rep = v.last_report;
   $("s-report").textContent = rep ? `${rep.station || "On the way"}, ${lateText(rep.delay_min)}${v.stale ? " (old: we may have lost track)" : ""}` : "None yet";
-  $("s-checks").textContent = v.checks;
 }
 
 function drawJourney(j, a) {
@@ -638,10 +677,10 @@ function drawJourney(j, a) {
 
 function drawChart(h) {
   const box = $("s-chart"); box.innerHTML = "";
-  if (h.length < 2) { box.append(el("p", "empty", "The chart appears after the first train's second live report.")); return; }
+  if (h.length < 2) { box.append(el("p", "empty", "The chart appears after your first train's second live report.")); return; }
   const W = 600, H = 200, L = 44, R = 12, T = 14, B = 28;
   const ts = h.map((p) => new Date(p.at).getTime()), ds = h.map((p) => p.delay_min);
-  const t0 = Math.min(...ts), t1 = Math.max(...ts) || t0 + 1;
+  const t0 = Math.min(...ts), t1 = Math.max(...ts);
   const top = Math.max(60, Math.ceil(Math.max(...ds) / 60) * 60), low = Math.min(0, Math.floor(Math.min(...ds) / 60) * 60);
   const x = (t) => L + (W - L - R) * (t - t0) / Math.max(1, t1 - t0);
   const y = (d) => T + (H - T - B) * (1 - (d - low) / (top - low));
@@ -672,12 +711,63 @@ function drawMails(sent) {
   }
 }
 
+// --- phone notifications -----------------------------------------------------
+const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const iPhone = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let buzzTrip = null;
+const remember = (id) => { try { localStorage.setItem(`fog-buzz-${id}`, "1"); } catch (_) {} };
+const remembered = (id) => { try { return localStorage.getItem(`fog-buzz-${id}`) === "1"; } catch (_) { return false; } };
+const keyBytes = (b64) => {
+  const raw = atob((b64 + "=".repeat((4 - b64.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+};
+
+function buzzSay(title, text, button, on) {
+  $("buzz-title").textContent = title; $("buzz-text").textContent = text;
+  $("buzz-go").hidden = !button; if (button) $("buzz-go").textContent = button;
+  $("buzz").classList.toggle("on", !!on);
+}
+
+function setupBuzz(id) {
+  if (buzzTrip === id) return;  // once per trip page, not on every refresh
+  buzzTrip = id; $("buzz").hidden = false; $("buzz-go").disabled = false;
+  if (!canPush) {
+    if (iPhone) buzzSay("Ring my phone too", "On iPhone: tap Share, then \"Add to Home Screen\". Open Fog Mode from your Home Screen and turn on notifications there. You'll still get emails.", "", false);
+    else buzzSay("Ring my phone too", "This browser can't show notifications. Try Chrome. You'll still get the emails.", "", false);
+    return;
+  }
+  if (Notification.permission === "denied") {
+    buzzSay("Notifications are blocked", "Allow notifications for this site in your browser settings, then reload this page. You'll still get emails.", "", false);
+  } else if (Notification.permission === "granted" && remembered(id)) {
+    buzzSay("This phone will ring", "If your change looks at risk, this device rings with the alert. Quiet otherwise.", "", true);
+  } else {
+    buzzSay("Ring my phone too", "An email won't wake you up. Turn on notifications and this phone will ring with the same alert, even with the browser closed.", "Turn on notifications", false);
+  }
+}
+
+$("buzz-go").addEventListener("click", async () => {
+  const id = buzzTrip; $("buzz-go").disabled = true;
+  try {
+    if (await Notification.requestPermission() !== "granted") { buzzTrip = null; setupBuzz(id); return; }
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    await navigator.serviceWorker.ready;
+    const {key} = await api("/api/push-key");
+    const sub = (await reg.pushManager.getSubscription())
+      || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: keyBytes(key)});
+    await api(`/api/trips/${id}/push`, {subscription: sub.toJSON()});
+    remember(id);
+    buzzSay("This phone will ring", "Done. We just sent a test notification. If your change looks at risk, this device rings with the alert.", "", true);
+  } catch (e) {
+    buzzSay("Ring my phone too", `${e.message || "That didn't work."} Try again.`, "Turn on notifications", false);
+  } finally { $("buzz-go").disabled = false; }
+});
+
 $("new-trip").addEventListener("click", () => { history.pushState("", "", location.pathname); route(); });
-$("home").addEventListener("click", (e) => { e.preventDefault(); history.pushState("", "", location.pathname); route(); });
+$("home").addEventListener("click", (e) => { e.preventDefault(); history.pushState("", "", location.pathname); route(); window.scrollTo(0, 0); });
 function route() {
   const m = location.hash.match(/t=([0-9a-f]{12})/);
-  if (m) { showStatus(m[1]); window.scrollTo(0, 0); }
-  else { clearTimeout(timer); $("setup").hidden = false; $("status").hidden = true; }
+  if (m) { setupBuzz(m[1]); showStatus(m[1]); window.scrollTo(0, 0); }
+  else { clearTimeout(timer); buzzTrip = null; $("setup").hidden = false; $("status").hidden = true; }
 }
 window.addEventListener("hashchange", route);
 route();

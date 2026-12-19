@@ -11,12 +11,14 @@
 """
 
 import json
+import logging
 import re
 import uuid
 from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from . import push
 from .cloud import AwsCloud, email_key
 from .engine import train1_so_far
 from .feed import ReplayFeed, trip_from_dict
@@ -25,9 +27,11 @@ from .setup import SetupError, boarding_options, change_options, later_trains, p
 from .store import TripRecord
 
 HERE = Path(__file__).parent
+log = logging.getLogger(__name__)
 DEMO = HERE / "recordings" / "recorded-delhi-kanpur-darbhanga-2026-12-18.json"
 DEMO_FROM = "2026-12-18T00:20:00+05:30"  # skip the calm evening: the story starts here
 DEMO_SPEED = 20  # one check a minute
+SAMPLE_LABEL = "Sample trip"  # the demo's title on the page and in email subjects
 FIRST_CHECK = timedelta(minutes=1)
 MAX_AHEAD = timedelta(days=2)  # set up a live trip at most this long before boarding
 TRIPS_PER_EMAIL_PER_DAY = 3  # live and replay together
@@ -77,6 +81,14 @@ def route(method: str, path: str, query: dict, body: str, cloud, now: datetime) 
             return _ok(create_demo(cloud, _json(body), now))
         if method == "GET" and path.startswith("/api/trips/"):
             return _ok(status(cloud, path.rsplit("/", 1)[1], now))
+        if method == "GET" and path == "/api/push-key":
+            return _ok({"key": push.public_key(cloud.vapid_key())})
+        if method == "POST" and path.startswith("/api/trips/") and path.endswith("/push"):
+            return _ok(add_device(cloud, path.split("/")[3], _json(body)))
+        if method == "GET" and path in STATIC:
+            name, kind = STATIC[path]
+            text = (HERE / "web" / name).read_text()
+            return {"statusCode": 200, "headers": {"content-type": kind}, "body": text}
         return _error(404, "Not found.")
     except (BadRequest, SetupError) as err:
         return _error(400, str(err))
@@ -173,11 +185,10 @@ def create_demo(cloud, req: dict, now: datetime) -> dict:
         speed=DEMO_SPEED,
         started=now,
         summary=(
-            "Replay of a real night, 17-18 Dec 2026: 12556 Gorakhdham SF Express from "
-            "New Delhi, change at Kanpur Central to 19725 for Darbhanga. "
-            f"Playing {DEMO_SPEED}x faster from {feed.start:%H:%M}."
+            "12556 Gorakhdham SF Express from New Delhi, "
+            "change at Kanpur Central to 19725 for Darbhanga."
         ),
-        label=feed.label,
+        label=SAMPLE_LABEL,
     )
     return _start(cloud, rec, email, now)
 
@@ -260,6 +271,47 @@ def status(cloud, trip_id: str, now: datetime) -> dict:
 
 
 HISTORY = 24  # train-1 reports drawn on the status page's delay chart
+
+
+# --- push notifications -------------------------------------------------------
+
+STATIC = {
+    "/sw.js": ("sw.js", "text/javascript"),
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+    "/icon.svg": ("icon.svg", "image/svg+xml"),
+}
+
+
+def add_device(cloud, trip_id: str, req: dict) -> dict:
+    """Let this browser ring for the trip's alerts, and ring it once now as a test."""
+    rec = cloud.load(trip_id) if re.fullmatch(r"[0-9a-f]{12}", trip_id) else None
+    if rec is None:
+        raise BadRequest("No trip with that link.")
+    if rec.done:
+        raise BadRequest("This trip is finished.")
+    try:
+        sub = push.check_subscription(req.get("subscription"))
+    except ValueError as err:
+        raise BadRequest(str(err)) from err
+    subs = cloud.pushes(trip_id)
+    if any(s["endpoint"] == sub["endpoint"] for s in subs):
+        return {"devices": len(subs), "new": False}
+    if len(subs) >= push.MAX_DEVICES:
+        raise BadRequest(f"Up to {push.MAX_DEVICES} devices can get notifications for a trip.")
+    test = {
+        "title": "Fog Mode will ring this phone",
+        "body": "Only if your change is at risk. Quiet otherwise.",
+        "url": cloud.status_url(trip_id),
+        "tag": f"{trip_id}-test",
+        "urgent": False,
+    }
+    try:
+        cloud.notify(sub, test, urgent=False)
+    except Exception as err:
+        log.warning("test push failed for trip %s: %s", trip_id, err)
+        raise BadRequest("We couldn't reach this device. Try again.") from err
+    cloud.save_pushes(trip_id, [*subs, sub])
+    return {"devices": len(subs) + 1, "new": True}
 
 
 def _journey(trip) -> dict:
