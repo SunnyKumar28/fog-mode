@@ -85,6 +85,13 @@ def test_demo_replays_the_real_night_and_the_status_page_follows_it():
     assert view["headline"] == "Your change looks safe."
     assert view["lines"][0].startswith("12556 is expected at Kanpur Central around")
     assert view["last_checked_min"] == 0
+    # What the page draws: the timeline, the delay chart and the emails already sent.
+    assert view["journey"]["train1"] == "12556"
+    assert view["journey"]["junction"] == "Kanpur Central"
+    assert view["journey"]["arr1"] < view["journey"]["dep2"]  # same zone, so ISO text sorts
+    assert len(view["history"]) >= 2
+    assert all(h["delay_min"] >= 0 for h in view["history"])
+    assert view["sent"] == ["AT_RISK", "ON_TRACK"]
 
 
 def test_live_trips_are_capped_to_protect_the_data_plan():

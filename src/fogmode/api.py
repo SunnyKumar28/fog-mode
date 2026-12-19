@@ -222,6 +222,9 @@ def status(cloud, trip_id: str, now: datetime) -> dict:
         "checks": rec.checks,
         "last_checked_min": _minutes(now - rec.last_checked) if rec.last_checked else None,
         "state": None,
+        "journey": _journey(rec.trip),
+        "sent": list(rec.trip.emails_sent),
+        "history": [],
     }
     if rec.last:
         so_far, _ = train1_so_far(rec.trip, rec.reports)
@@ -248,8 +251,29 @@ def status(cloud, trip_id: str, now: datetime) -> dict:
                 else None
             ),
             "assessment": asdict(rec.last),
+            "history": [
+                {"at": r.at.isoformat(), "delay_min": r.delay_min, "station": r.station}
+                for r in so_far[-HISTORY:]
+            ],
         }
     return view
+
+
+HISTORY = 24  # train-1 reports drawn on the status page's delay chart
+
+
+def _journey(trip) -> dict:
+    """The fixed facts of the trip, for the status page's timeline."""
+    return {
+        "train1": trip.train1,
+        "train2": trip.train2,
+        "junction": trip.junction_name or trip.junction,
+        "destination": trip.destination,
+        "dep1": trip.dep1.isoformat() if trip.dep1 else None,
+        "arr1": trip.arr1.isoformat(),
+        "dep2": trip.dep2.isoformat(),
+        "transfer_min": trip.transfer_min,
+    }
 
 
 # --- helpers ----------------------------------------------------------------

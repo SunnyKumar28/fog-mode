@@ -4,154 +4,468 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fog Mode</title>
-<meta name="description" content="Two trains, one change. Fog Mode stays quiet unless your connection is really at risk.">
+<meta name="description" content="Two trains, one change. Fog Mode watches both overnight and emails you only if your connection is really at risk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f6f8; --card: #ffffff; --ink: #14202b; --muted: #5b6875; --line: #dde3e9;
-    --accent: #1f5f8b; --accent-ink: #ffffff;
-    --ok: #1c7c4a; --watch: #8a6d00; --risk: #b8560b; --miss: #b42318;
-    --ok-bg: #e7f5ee; --watch-bg: #fbf4d9; --risk-bg: #fdeedf; --miss-bg: #fde8e6;
+    --bg: #f3f5f8; --card: #ffffff; --ink: #101a24; --muted: #5a6876; --line: #dfe5ec; --soft: #eef2f6;
+    --accent: #1d5fd1; --accent-ink: #ffffff; --accent-soft: #e6eefc;
+    --night: #0f1b2b; --night-ink: #e9f0f8; --night-muted: #9fb0c3;
+    --ok: #157a46; --watch: #8a6400; --risk: #c2540a; --miss: #c0261b;
+    --ok-bg: #e5f5ec; --watch-bg: #fbf3d6; --risk-bg: #fdeddd; --miss-bg: #fde6e3;
+    --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f161d; --card: #17212b; --ink: #e8eef3; --muted: #9aa8b5; --line: #2a3742;
-      --accent: #6fb3e0; --accent-ink: #0f161d;
-      --ok: #5fd39a; --watch: #e6c84f; --risk: #f3a15a; --miss: #ff8a7a;
-      --ok-bg: #12291f; --watch-bg: #2b2611; --risk-bg: #2e1f12; --miss-bg: #301615;
+      --bg: #0b121a; --card: #121c27; --ink: #e8eef4; --muted: #96a5b4; --line: #243241; --soft: #172331;
+      --accent: #6ea8ff; --accent-ink: #08111b; --accent-soft: #15253d;
+      --night: #0a1520; --night-ink: #e9f0f8; --night-muted: #9fb0c3;
+      --ok: #5ad398; --watch: #e8c44e; --risk: #f6a25b; --miss: #ff8678;
+      --ok-bg: #10291d; --watch-bg: #2a2410; --risk-bg: #2f1e10; --miss-bg: #321513;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 1.6rem; margin: 8px 0 4px; letter-spacing: -0.01em; }
-  h2 { font-size: 1.1rem; margin: 0 0 12px; }
-  .lead { color: var(--muted); margin: 0 0 20px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-          padding: 18px; margin-bottom: 16px; }
-  label { display: block; font-weight: 600; margin: 14px 0 6px; }
-  label:first-child { margin-top: 0; }
-  .hint { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
-  input, select { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
-                  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
-  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .echo { color: var(--muted); font-size: 0.92rem; margin-top: 6px; min-height: 1.2em; }
-  .echo.good { color: var(--ok); }
-  .echo.bad { color: var(--miss); }
-  .pace { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .pace button { font: inherit; font-size: 0.9rem; padding: 10px 6px; border-radius: 10px;
-                 border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
-  .pace button[aria-pressed="true"] { border-color: var(--accent); outline: 2px solid var(--accent); }
-  .go { width: 100%; margin-top: 18px; font: inherit; font-weight: 700; padding: 13px;
-        border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
-  .go:disabled { opacity: 0.5; cursor: default; }
-  .link { background: none; border: 0; color: var(--accent); font: inherit; padding: 0;
-          cursor: pointer; text-decoration: underline; }
-  .banner { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px;
-            border-radius: 999px; display: inline-block; margin-bottom: 10px; }
-  .banner.LIVE { background: var(--ok-bg); color: var(--ok); }
-  .banner.REPLAY { background: var(--watch-bg); color: var(--watch); }
-  .state { border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; border: 1px solid var(--line); }
-  .state .tag { font-weight: 800; font-size: 1.25rem; }
-  .state p { margin: 4px 0 0; }
-  .ON_TRACK { background: var(--ok-bg); } .ON_TRACK .tag { color: var(--ok); }
-  .WATCHING { background: var(--watch-bg); } .WATCHING .tag { color: var(--watch); }
-  .AT_RISK { background: var(--risk-bg); } .AT_RISK .tag { color: var(--risk); }
-  .LIKELY_MISSED { background: var(--miss-bg); } .LIKELY_MISSED .tag { color: var(--miss); }
-  ul.facts { margin: 0; padding-left: 20px; } ul.facts li { margin: 6px 0; }
-  .meta { display: grid; gap: 8px; font-size: 0.95rem; }
-  .meta div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
+
+  /* --- top bar ------------------------------------------------------------- */
+  .top { background: var(--night); color: var(--night-ink); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.2rem;
+           color: inherit; text-decoration: none; }
+  .brand svg { width: 28px; height: 28px; }
+  .pill { font-size: 0.78rem; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+          border: 1px solid rgba(255,255,255,0.18); color: var(--night-muted); white-space: nowrap; }
+
+  /* --- hero ---------------------------------------------------------------- */
+  .hero { position: relative; overflow: hidden; background: var(--night); color: var(--night-ink); padding: 28px 0 56px; }
+  .fog { position: absolute; inset: -20%; pointer-events: none; }
+  .fog i { position: absolute; border-radius: 50%; filter: blur(48px); opacity: 0.22; background: #c9d6e6;
+           animation: drift 38s ease-in-out infinite alternate; }
+  .fog i:nth-child(1) { width: 60%; height: 40%; left: -10%; top: 35%; }
+  .fog i:nth-child(2) { width: 50%; height: 35%; left: 45%; top: 55%; animation-duration: 46s; opacity: 0.16; }
+  .fog i:nth-child(3) { width: 40%; height: 30%; left: 20%; top: 70%; animation-duration: 30s; opacity: 0.12; }
+  @keyframes drift { to { transform: translateX(12%); } }
+  @media (prefers-reduced-motion: reduce) { .fog i { animation: none; } }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+  .kicker { color: var(--night-muted); font-weight: 600; font-size: 0.95rem; margin: 0 0 12px; }
+  .hero h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); line-height: 1.02; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: #9cc3ff; }
+  .hero .lead { color: var(--night-muted); font-size: 1.1rem; margin: 16px 0 24px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700;
+         padding: 13px 18px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { background: transparent; color: var(--night-ink); border: 1px solid rgba(255,255,255,0.25); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* the email preview in the hero */
+  .mail { background: #ffffff; color: #101a24; border-radius: 16px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+          font-size: 0.92rem; transform: rotate(-1deg); }
+  .mail .from { display: flex; justify-content: space-between; color: #5a6876; font-size: 0.78rem; margin-bottom: 8px; }
+  .mail .subj { font-weight: 700; margin-bottom: 10px; }
+  .mail .tagline { display: inline-block; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+                   color: #c2540a; background: #fdeddd; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+  .mail ul { margin: 0; padding-left: 18px; color: #2b3947; } .mail li { margin: 5px 0; }
+  .mail .foot { margin-top: 10px; font-size: 0.75rem; color: #5a6876; }
+  .mail-cap { color: var(--night-muted); font-size: 0.8rem; margin-top: 12px; text-align: center; }
+
+  /* --- sections ------------------------------------------------------------ */
+  section.block { padding: 40px 0 8px; }
+  .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .block h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 8px; }
+  .sub { color: var(--muted); margin: 0 0 20px; max-width: 42em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* judge path */
+  .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: -32px; position: relative;
+           box-shadow: 0 10px 30px rgba(16,26,36,0.08); }
+  .judge h2 { font-size: 1.4rem; }
+  .steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin: 10px 0; }
+  .steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+                      background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 0.85rem; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
+         padding: 4px 9px; border-radius: 999px; text-transform: uppercase; }
+  .tag.replay { background: var(--watch-bg); color: var(--watch); }
+  .tag.live { background: var(--ok-bg); color: var(--ok); }
+  .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .tag.live .dot { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+
+  label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 0.95rem; }
+  .hint { color: var(--muted); font-size: 0.88rem; font-weight: 400; }
+  input, select { width: 100%; font: inherit; color: var(--ink); background: var(--soft); border: 1px solid var(--line);
+                  border-radius: 12px; padding: 12px 13px; min-height: 48px; }
+  input::placeholder { color: var(--muted); opacity: 0.8; }
+  .echo { font-size: 0.9rem; margin-top: 6px; min-height: 1.3em; color: var(--muted); }
+  .echo.good { color: var(--ok); } .echo.bad { color: var(--miss); }
+  .error { color: var(--miss); margin-top: 10px; font-weight: 500; min-height: 1em; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .wide { width: 100%; margin-top: 18px; }
+
+  /* trip form */
+  .leg { border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px 16px; margin-top: 14px; }
+  .leg legend { font-family: var(--display); font-weight: 800; padding: 0 6px; display: flex; align-items: center; gap: 8px; }
+  .leg legend b { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center;
+                  background: var(--accent); color: var(--accent-ink); font-size: 0.8rem; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { font: inherit; font-size: 0.9rem; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line);
+                background: var(--soft); color: var(--ink); cursor: pointer; min-height: 48px; }
+  .seg button small { display: block; color: var(--muted); font-size: 0.78rem; }
+  .seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  /* how and why */
+  .how .num { font-family: var(--display); font-weight: 800; font-size: 2rem; color: var(--accent); line-height: 1; }
+  .how h3 { font-size: 1.1rem; margin: 10px 0 6px; }
+  .how .card p, .rule p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .rule .big { font-family: var(--display); font-weight: 800; font-size: 1.7rem; }
+  .rule h3 { font-size: 1rem; margin: 2px 0 4px; font-family: var(--body); letter-spacing: 0; }
+
+  /* AWS strip */
+  .aws { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .aws .svc { flex: 1 1 140px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--card); }
+  .aws .svc b { display: block; font-size: 0.95rem; }
+  .aws .svc span { color: var(--muted); font-size: 0.85rem; }
+  .aws .arrow { align-self: center; color: var(--muted); font-weight: 700; }
+
+  footer { color: var(--muted); font-size: 0.85rem; padding: 40px 0 48px; }
+
+  /* --- status -------------------------------------------------------------- */
+  #status { padding: 24px 0 8px; }
+  .s-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .s-title { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  .s-summary { color: var(--muted); margin: 4px 0 18px; }
+  .confirm { border: 2px dashed var(--risk); background: var(--risk-bg); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
+  .confirm b { color: var(--risk); }
+  .answer { border-radius: 20px; padding: 22px; border: 1px solid var(--line); background: var(--card); position: relative; overflow: hidden; }
+  .answer::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--muted); }
+  .answer .state { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em;
+                   text-transform: uppercase; padding: 5px 11px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+  .answer .figure { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 10vw, 5.2rem); line-height: 1; margin: 14px 0 2px; }
+  .answer .unit { font-size: 0.4em; font-weight: 600; }
+  .answer .pm { color: var(--muted); font-weight: 600; }
+  .answer .headline { font-size: 1.15rem; font-weight: 600; margin: 12px 0 0; }
+  .answer.ON_TRACK::before { background: var(--ok); } .answer.ON_TRACK .state { background: var(--ok-bg); color: var(--ok); } .answer.ON_TRACK .figure { color: var(--ok); }
+  .answer.WATCHING::before { background: var(--watch); } .answer.WATCHING .state { background: var(--watch-bg); color: var(--watch); } .answer.WATCHING .figure { color: var(--watch); }
+  .answer.AT_RISK::before { background: var(--risk); } .answer.AT_RISK .state { background: var(--risk-bg); color: var(--risk); } .answer.AT_RISK .figure { color: var(--risk); }
+  .answer.LIKELY_MISSED::before { background: var(--miss); } .answer.LIKELY_MISSED .state { background: var(--miss-bg); color: var(--miss); } .answer.LIKELY_MISSED .figure { color: var(--miss); }
+
+  .gauge { margin-top: 18px; color: var(--muted); }
+  .ON_TRACK .gauge { color: var(--ok); } .WATCHING .gauge { color: var(--watch); }
+  .AT_RISK .gauge { color: var(--risk); } .LIKELY_MISSED .gauge { color: var(--miss); }
+  .gauge .bar { position: relative; height: 16px; border-radius: 999px;
+                background: linear-gradient(90deg, var(--miss-bg) 0 50%, var(--ok-bg) 50% 100%); border: 1px solid var(--line); }
+  .gauge .band { position: absolute; top: 2px; bottom: 2px; border-radius: 999px; background: currentColor; opacity: 0.25; }
+  .gauge .zero { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+  .gauge .mark { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; transform: translate(-50%, -50%);
+                 background: currentColor; border: 3px solid var(--card); box-shadow: 0 0 0 1px currentColor; transition: left 0.6s ease; }
+  .gauge .scale { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+  .facts { margin: 16px 0 0; padding-left: 20px; } .facts li { margin: 6px 0; }
+  .two { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 16px; }
+  .panel h3 { font-size: 1.05rem; margin-bottom: 12px; }
+
+  /* journey timeline */
+  .tl { list-style: none; margin: 0; padding: 0; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .tl li { position: relative; padding: 0 0 18px 38px; }
+  .tl li:last-child { padding-bottom: 0; }
+  .tl li::before { content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%;
+                   background: var(--card); border: 3px solid var(--accent); }
+  .tl li.change::before { border-color: var(--risk); border-style: dashed; }
+  .tl .when { font-family: var(--mono); font-weight: 700; }
+  .tl .was { color: var(--muted); text-decoration: line-through; font-family: var(--mono); font-size: 0.88rem; margin-left: 6px; }
+  .tl .what { color: var(--muted); font-size: 0.92rem; }
+
+  /* delay chart */
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .axis { stroke: var(--line); stroke-width: 1; }
+  .chart .lbl { fill: var(--muted); font: 11px var(--body); }
+  .chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .area { fill: var(--accent); opacity: 0.12; }
+  .chart .pt { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+  .empty { color: var(--muted); font-size: 0.92rem; padding: 18px 0; }
+
+  /* emails */
+  .mails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .slot { border: 1px dashed var(--line); border-radius: 12px; padding: 10px; text-align: center; font-size: 0.85rem; color: var(--muted); min-height: 66px; }
+  .slot b { display: block; font-size: 0.9rem; }
+  .slot.sent { border-style: solid; color: var(--ink); }
+  .slot.AT_RISK { background: var(--risk-bg); border-color: var(--risk); } .slot.AT_RISK b { color: var(--risk); }
+  .slot.LIKELY_MISSED { background: var(--miss-bg); border-color: var(--miss); } .slot.LIKELY_MISSED b { color: var(--miss); }
+  .slot.ON_TRACK { background: var(--ok-bg); border-color: var(--ok); } .slot.ON_TRACK b { color: var(--ok); }
+  .slot.LOST_TRACK { background: var(--watch-bg); border-color: var(--watch); } .slot.LOST_TRACK b { color: var(--watch); }
+
+  .meta { display: grid; gap: 10px; font-size: 0.93rem; margin-top: 14px; }
+  .meta div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 9px; }
   .meta div:last-child { border-bottom: 0; padding-bottom: 0; }
   .meta span:first-child { color: var(--muted); }
-  .warn { color: var(--miss); font-weight: 600; }
-  .ok { color: var(--ok); font-weight: 600; }
-  .error { color: var(--miss); margin-top: 12px; }
-  footer { color: var(--muted); font-size: 0.82rem; margin-top: 28px; }
-  [hidden] { display: none !important; }
+  .meta span:last-child { text-align: right; }
+  .ok { color: var(--ok); font-weight: 600; } .warn { color: var(--risk); font-weight: 600; }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; padding: 0; cursor: pointer; text-decoration: underline; }
+
+  @media (max-width: 820px) {
+    .hero .wrap, .judge, .grid2, .two { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr 1fr; }
+    .mail { transform: none; }
+    .aws .arrow { display: none; }
+    .pill.hide-sm { display: none; }
+  }
+  @media (max-width: 420px) {
+    .row { grid-template-columns: 1fr; }
+    .seg { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr; }
+    .chart .lbl { font-size: 20px; }  /* SVG units: the chart is drawn 600 wide and shrunk */
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Fog Mode</h1>
-  <p class="lead">Two trains, one change. In winter fog the first train can run hours late.
-    We watch both trains and stay quiet unless your connection is really at risk. Then we email you once,
-    with what to do.</p>
 
-  <!-- Setup -->
-  <section id="setup">
-    <div class="card">
-      <h2>See it work: replay a real foggy night</h2>
-      <p style="margin-top:0">Replay 17&ndash;18 Dec 2026: 12556 from New Delhi ran four hours late into Kanpur,
-        where the 19725 to Darbhanga was due at 07:30. Played 20&times; faster, so the emails reach you in minutes.</p>
-      <label for="demo-email">Your email</label>
-      <input id="demo-email" type="email" placeholder="you@example.com">
-      <button class="go" id="demo-go" type="button">Play the replay</button>
-      <div class="error" id="demo-error" role="alert"></div>
-    </div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" id="home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d5fd1"/>
+        <path d="M7 12h18M5 17h22M8 22h16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></svg>
+      Fog Mode
+    </a>
+    <span class="pill">Runs on AWS · Mumbai</span>
+  </div>
+</header>
 
-    <div class="card">
-      <h2>Watch my trip</h2>
-      <form id="trip-form" autocomplete="on">
-        <label for="t1">First train number</label>
-        <input id="t1" inputmode="numeric" maxlength="5" placeholder="e.g. 12556" required>
-        <div class="echo" id="t1-echo"></div>
-
-        <label for="board">Where you board it</label>
-        <select id="board" disabled required><option value="">Enter the train number first</option></select>
-
-        <label for="date">Date on your first ticket</label>
-        <input id="date" type="date" required>
-
-        <label for="t2">Second train number</label>
-        <input id="t2" inputmode="numeric" maxlength="5" placeholder="e.g. 19725" required>
-        <div class="echo" id="t2-echo"></div>
-
-        <label for="change">Where you change trains</label>
-        <select id="change" disabled required><option value="">Enter both trains first</option></select>
-
-        <label>How fast can you change platforms?</label>
-        <div class="pace" role="group" aria-label="Pace">
-          <button type="button" data-pace="light" aria-pressed="false">Light bag</button>
-          <button type="button" data-pace="luggage" aria-pressed="true">With luggage</button>
-          <button type="button" data-pace="elderly_or_child">Elderly or child</button>
+<!-- ======================================================= setup ======= -->
+<div id="setup">
+  <section class="hero">
+    <div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <div>
+        <p class="kicker">For Indian Railways trips with one change · धुंध में भी कनेक्शन न छूटे</p>
+        <h1>Quiet all night.<br><em>One email</em> when your connection is at risk.</h1>
+        <p class="lead">In winter fog the first train can run hours late. Fog Mode watches both trains for you,
+          ignores the noise, and writes only when the numbers say you might miss the change, with what to do next.</p>
+        <div class="cta">
+          <a class="btn primary" href="#try">▶ Replay a real foggy night</a>
+          <a class="btn ghost" href="#watch">Watch my own trip</a>
         </div>
-
-        <label for="email">Email for alerts <span class="hint">(yours, or a family member's)</span></label>
-        <input id="email" type="email" placeholder="you@example.com" required>
-
-        <label for="label">Name this trip <span class="hint">(optional, e.g. "Maa's trip")</span></label>
-        <input id="label" maxlength="40">
-
-        <button class="go" id="go" type="submit">Start watching</button>
-        <div class="error" id="form-error" role="alert"></div>
-      </form>
+      </div>
+      <div>
+        <div class="mail" aria-label="Example alert email">
+          <div class="from"><span>Fog Mode · alert 1 of at most 3</span><span>01:40</span></div>
+          <span class="tagline">At risk</span>
+          <div class="subj">You may miss 19725 at Kanpur Central (leaves 07:30 Fri)</div>
+          <ul>
+            <li>12556 is expected at Kanpur Central around <b>07:15</b> (due 03:00, about 4 h 15 min late).</li>
+            <li>With about 26 min to change platforms you'd be about <b>11 min short</b>, but this can move about 34 min either way.</li>
+            <li>If you miss it: <b>08:05 19623</b> to Darbhanga works if 12556 is in by 07:39.</li>
+          </ul>
+          <div class="foot">Don't cancel anything yet. Confirm on NTES or call 139.</div>
+        </div>
+        <p class="mail-cap">The real alert from the night of 17–18 Dec 2026, recorded from live train data.</p>
+      </div>
     </div>
-
   </section>
 
-  <!-- Status -->
+  <div class="wrap">
+    <!-- judge path -->
+    <div class="card judge" id="try">
+      <div>
+        <span class="tag replay"><span class="dot"></span>Recorded data · played 20× faster</span>
+        <h2 style="margin-top:10px">See it work in about 10 minutes</h2>
+        <ol class="steps">
+          <li><span>Enter your email and press <b>Play the night</b>.</span></li>
+          <li><span>Open the email from <b>Fog Mode</b> (no-reply@sns.amazonaws.com; check spam) and tap <b>Confirm subscription</b>.</span></li>
+          <li><span>About 5 minutes later the <b>At risk</b> email arrives, then <b>Back on track</b>. The page below updates live.</span></li>
+        </ol>
+      </div>
+      <div>
+        <p style="margin:0 0 4px"><b>17–18 Dec 2026:</b> 12556 from New Delhi ran about four hours late into Kanpur Central,
+          where 19725 to Darbhanga was due to leave at 07:30.</p>
+        <label for="demo-email">Your email</label>
+        <input id="demo-email" type="email" placeholder="you@example.com" autocomplete="email">
+        <button class="btn primary wide" id="demo-go" type="button">▶ Play the night</button>
+        <div class="error" id="demo-error" role="alert"></div>
+      </div>
+    </div>
+
+    <!-- how it works -->
+    <section class="block how">
+      <p class="eyebrow">How it works</p>
+      <h2>Set it up before you sleep. Forget about it.</h2>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card"><div class="num">1</div><h3>Tell us both trains</h3>
+          <p>Train numbers, where you board, where you change. We read the timetable and check the trains run that day.</p></div>
+        <div class="card"><div class="num">2</div><h3>We watch through the night</h3>
+          <p>We check the first train's live position, more often as your change gets close, and the second train once it matters.</p></div>
+        <div class="card"><div class="num">3</div><h3>One clear email, only if needed</h3>
+          <p>How short you'd be, how sure we are, and later trains that still work. Never more than three emails.</p></div>
+      </div>
+    </section>
+
+    <!-- real trip -->
+    <section class="block" id="watch">
+      <div class="grid2" style="align-items:start">
+        <div>
+          <p class="eyebrow">Your trip</p>
+          <h2>Watch my trip</h2>
+          <p class="sub">Works for a trip starting today, tomorrow or the day after.
+            Alerts can go to you or to a family member who is travelling.</p>
+          <span class="tag live"><span class="dot"></span>Live train data</span>
+          <p class="hint" style="margin-top:10px">Live positions come from RailRadar, which uses GPS from passengers' phones on board.
+            It can be late or missing; when it goes quiet near your change, we tell you instead of guessing.</p>
+        </div>
+        <form class="card" id="trip-form" autocomplete="on">
+          <fieldset class="leg">
+            <legend><b>1</b>First train</legend>
+            <div class="row">
+              <div>
+                <label for="t1">Train number</label>
+                <input id="t1" class="mono" inputmode="numeric" maxlength="5" placeholder="12556" required>
+              </div>
+              <div>
+                <label for="date">Date on ticket</label>
+                <input id="date" type="date" required>
+              </div>
+            </div>
+            <div class="echo" id="t1-echo"></div>
+            <label for="board">Where you board it</label>
+            <select id="board" disabled required><option value="">Enter the train number first</option></select>
+          </fieldset>
+
+          <fieldset class="leg">
+            <legend><b>2</b>Connecting train</legend>
+            <label for="t2">Train number</label>
+            <input id="t2" class="mono" inputmode="numeric" maxlength="5" placeholder="19725" required>
+            <div class="echo" id="t2-echo"></div>
+            <label for="change">Where you change trains</label>
+            <select id="change" disabled required><option value="">Enter both trains first</option></select>
+            <label>How fast can you change platforms?</label>
+            <div class="seg" role="group" aria-label="Pace">
+              <button type="button" data-pace="light" aria-pressed="false">Light bag<small>quick</small></button>
+              <button type="button" data-pace="luggage" aria-pressed="true">With luggage<small>usual</small></button>
+              <button type="button" data-pace="elderly_or_child">Elderly or child<small>extra time</small></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="leg">
+            <legend><b>3</b>Who gets the alert</legend>
+            <label for="email">Email <span class="hint">(yours, or a family member's)</span></label>
+            <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            <label for="label">Name this trip <span class="hint">(optional, e.g. "Maa's trip")</span></label>
+            <input id="label" maxlength="40">
+          </fieldset>
+
+          <button class="btn primary wide" id="go" type="submit">Start watching</button>
+          <div class="error" id="form-error" role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- why it stays quiet -->
+    <section class="block">
+      <p class="eyebrow">Why you can trust the silence</p>
+      <h2>It only speaks when the evidence agrees</h2>
+      <p class="sub">Live train data is noisy. These rules keep a single bad reading from waking you up at 3 am.</p>
+      <div class="grid4">
+        <div class="card rule"><div class="big">2</div><h3>agreeing reports</h3><p>before any alert, and both must be fresh (under 30 min old).</p></div>
+        <div class="card rule"><div class="big">20 min</div><h3>jumps are held</h3><p>A sudden jump waits for the next report to confirm it.</p></div>
+        <div class="card rule"><div class="big">± range</div><h3>honest uncertainty</h3><p>Every email says how far the estimate could move.</p></div>
+        <div class="card rule"><div class="big">3</div><h3>emails at most</h3><p>Including "back on track", and a warning if the data goes quiet.</p></div>
+      </div>
+    </section>
+
+    <!-- AWS -->
+    <section class="block">
+      <p class="eyebrow">Built on AWS</p>
+      <h2>Serverless, pay-per-use, in Mumbai</h2>
+      <p class="sub">Nothing runs between checks. Each trip wakes itself up on a schedule and goes back to sleep.</p>
+      <div class="aws">
+        <div class="svc"><b>API Gateway</b><span>serves this page and the API</span></div><span class="arrow">→</span>
+        <div class="svc"><b>Lambda</b><span>plans the trip, runs each check</span></div><span class="arrow">→</span>
+        <div class="svc"><b>DynamoDB</b><span>trips, reports, limits</span></div><span class="arrow">→</span>
+        <div class="svc"><b>EventBridge Scheduler</b><span>wakes the next check</span></div><span class="arrow">→</span>
+        <div class="svc"><b>SNS</b><span>one topic per trip, email</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ======================================================= status ====== -->
+<div class="wrap">
   <section id="status" hidden>
-    <span class="banner" id="s-mode"></span>
-    <h2 id="s-label"></h2>
-    <p id="s-summary" class="lead"></p>
-    <div class="state" id="s-state">
-      <div class="tag" id="s-tag"></div>
-      <p id="s-headline"></p>
+    <div class="s-head">
+      <span class="tag" id="s-mode"></span>
+      <span class="tag" id="s-done" hidden style="background:var(--soft);color:var(--muted)">Trip finished</span>
     </div>
-    <div class="card" id="s-facts-card"><ul class="facts" id="s-facts"></ul></div>
-    <div class="card meta">
-      <div><span>Alert emails</span><span id="s-email"></span></div>
-      <div><span>Last checked</span><span id="s-checked"></span></div>
-      <div><span>Last report from the first train</span><span id="s-report"></span></div>
-      <div><span>Emails sent</span><span id="s-sent"></span></div>
-    </div>
-    <p class="hint">Bookmark this page. It updates by itself. <button class="link" id="new-trip">Watch another trip</button></p>
-  </section>
+    <h1 class="s-title" id="s-label"></h1>
+    <p class="s-summary" id="s-summary"></p>
 
-  <footer>Fog Mode is not affiliated with Indian Railways and never books or cancels for you.
-    Always confirm on NTES or call 139. Train data: RailRadar, GPS from passengers' phones on board;
-    it can be late or missing. Built for AWS Winter Hacks.</footer>
-</main>
+    <div class="confirm" id="s-confirm" hidden>
+      <b>One step left: confirm your email.</b> Open the email from <b>Fog Mode</b> (no-reply@sns.amazonaws.com; check spam)
+      and tap <b>Confirm subscription</b>. We start watching the moment you do.
+    </div>
+
+    <div class="answer" id="s-answer">
+      <span class="state" id="s-tag"></span>
+      <div class="figure" id="s-figure" hidden></div>
+      <div class="pm" id="s-pm"></div>
+      <p class="headline" id="s-headline"></p>
+      <div class="gauge" id="s-gauge" hidden aria-hidden="true">
+        <div class="bar"><div class="band" id="s-band"></div><div class="zero"></div><div class="mark" id="s-mark"></div></div>
+        <div class="scale"><span>short</span><span>just enough</span><span>time to spare</span></div>
+      </div>
+      <ul class="facts" id="s-facts"></ul>
+    </div>
+
+    <div class="two">
+      <div class="card panel chart">
+        <h3>How late the first train is running</h3>
+        <div id="s-chart"></div>
+      </div>
+      <div class="card panel">
+        <h3>Your journey</h3>
+        <ol class="tl" id="s-journey"></ol>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card panel">
+        <h3>Emails <span class="hint" id="s-sent"></span></h3>
+        <div class="mails" id="s-mails"></div>
+        <p class="hint" style="margin:10px 0 0">Empty slots are good news: Fog Mode stays quiet unless it has something useful to say.</p>
+      </div>
+      <div class="card panel">
+        <h3>Checks</h3>
+        <div class="meta">
+          <div><span>Alert email</span><span id="s-email"></span></div>
+          <div><span>Last checked</span><span id="s-checked"></span></div>
+          <div><span>Last report from the first train</span><span id="s-report"></span></div>
+          <div><span>Checks so far</span><span id="s-checks" class="mono"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint" style="margin-top:16px">Bookmark this page; it updates by itself.
+      <button class="linkbtn" id="new-trip">Watch another trip</button></p>
+  </section>
+</div>
+
+<footer class="wrap">
+  Fog Mode is not affiliated with Indian Railways and never books or cancels for you. Always confirm on NTES or call 139.
+  Train data: RailRadar (GPS from passengers' phones on board), which can be late or missing. Built for AWS Winter Hacks 2026.
+</footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -163,17 +477,18 @@ const api = async (path, body) => {
 };
 const fill = (select, items, placeholder) => {
   select.innerHTML = "";
-  const first = new Option(placeholder, ""); select.add(first);
+  select.add(new Option(placeholder, ""));
   items.forEach(({value, text}) => select.add(new Option(text, value)));
   select.disabled = items.length === 0;
   if (items.length === 1) select.value = items[0].value;
 };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // --- setup -------------------------------------------------------------------
 let pace = "luggage";
-document.querySelectorAll(".pace button").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
   pace = b.dataset.pace;
-  document.querySelectorAll(".pace button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
 }));
 // Today in the traveller's own time zone (valueAsDate would use UTC: yesterday in India before 05:30).
 { const d = new Date(); $("date").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
@@ -230,13 +545,16 @@ $("demo-go").addEventListener("click", async () => {
   finally { $("demo-go").disabled = false; }
 });
 
-function started(made) {
-  sessionStorage.setItem("fog-confirm", made.confirm);
-  location.hash = `t=${made.trip_id}`;
-}
+function started(made) { location.hash = `t=${made.trip_id}`; }
 
 // --- status ------------------------------------------------------------------
-const LABEL = {ON_TRACK: "On track", WATCHING: "Watching", AT_RISK: "At risk", LIKELY_MISSED: "Likely missed"};
+const LABEL = {ON_TRACK: "On track", WATCHING: "Watching", AT_RISK: "At risk", LIKELY_MISSED: "Likely missed", LOST_TRACK: "Lost track"};
+const IST = {timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false};
+const hhmm = (iso) => new Date(iso).toLocaleTimeString("en-GB", IST);
+const day = (iso) => new Date(iso).toLocaleDateString("en-GB", {timeZone: "Asia/Kolkata", weekday: "short"});
+const plus = (iso, min) => new Date(new Date(iso).getTime() + min * 60000).toISOString();
+const dur = (min) => { const m = Math.round(Math.abs(min)), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
+const lateText = (min) => { const m = Math.round(min); return m === 0 ? "on time" : `${dur(m)} ${m > 0 ? "late" : "early"}`; };
 let timer = null;
 
 async function showStatus(id) {
@@ -245,43 +563,121 @@ async function showStatus(id) {
   try { const v = await api(`/api/trips/${id}`); render(v); done = v.done; }
   catch (e) { $("s-summary").textContent = e.message; }
   clearTimeout(timer);
-  if (!done) timer = setTimeout(() => showStatus(id), 20000);  // a finished trip never changes
+  if (!done) timer = setTimeout(() => showStatus(id), 15000);  // a finished trip never changes
 }
 
 function render(v) {
-  $("s-mode").textContent = v.mode === "REPLAY" ? "REPLAY · recorded data, sped up" : "LIVE";
-  $("s-mode").className = `banner ${v.mode}`;
-  $("s-label").textContent = v.label || "Your trip";
+  const replay = v.mode === "REPLAY";
+  $("s-mode").className = `tag ${replay ? "replay" : "live"}`;
+  $("s-mode").innerHTML = "";
+  $("s-mode").append(el("span", "dot"), replay ? "Replay · recorded data, 20× faster" : "Live · RailRadar");
+  $("s-done").hidden = !v.done;
+  $("s-label").textContent = (replay ? (v.label || "").replace(/^RECORDED\s*/i, "Foggy night of ") : v.label) || "Your trip";
   $("s-summary").textContent = v.summary;
-  const state = v.state;
-  $("s-state").className = `state ${LABEL[state] ? state : "WATCHING"}`;
+  $("s-confirm").hidden = v.email_confirmed || v.done;
+
+  const a = v.assessment, known = a && v.state !== "NO_DATA";
+  const state = known ? v.state : "";
+  $("s-answer").className = `answer ${state}`;
   $("s-tag").textContent = v.state_label || (v.email_confirmed ? "Starting…" : "Waiting for you");
   $("s-headline").textContent =
     v.done && !v.email_confirmed ? "Stopped: the email was never confirmed, so we couldn't alert you."
     : v.done ? `${v.headline || ""} This trip is finished.`
-    : !v.email_confirmed ? "We start watching as soon as you confirm the email below."
+    : !v.email_confirmed ? "We start watching as soon as you confirm the email."
     : (v.headline || "Your first check runs within a minute or two.");
+
+  // the one big answer: spare or short at the change
+  $("s-figure").hidden = $("s-gauge").hidden = !known;
+  $("s-pm").textContent = "";
+  if (known) {
+    const m = Math.round(a.margin_min), r = Math.round(a.range_min);
+    $("s-figure").innerHTML = "";
+    $("s-figure").append(`${Math.abs(m)}`, el("span", "unit", m >= 0 ? " min to spare" : " min short"));
+    $("s-pm").textContent = `at ${v.journey.junction}, give or take ${r} min`;
+    // The figure is the latest estimate; the state moves only on agreeing fresh reports.
+    const alert = v.state === "AT_RISK" || v.state === "LIKELY_MISSED";
+    if (!alert && m < 0 && !v.done) $("s-pm").textContent += ". Latest estimate only: we alert once a second fresh report agrees.";
+    const pos = (x) => `${Math.min(100, Math.max(0, (x + 120) / 240 * 100))}%`;
+    $("s-mark").style.left = pos(m);
+    $("s-band").style.left = pos(m - r);
+    $("s-band").style.width = `calc(${pos(m + r)} - ${pos(m - r)})`;
+  }
   $("s-facts").innerHTML = "";
-  (v.lines || []).forEach((l) => { const li = document.createElement("li"); li.textContent = l; $("s-facts").append(li); });
-  $("s-facts-card").hidden = !(v.lines || []).length;
-  $("s-email").innerHTML = v.email_confirmed ? '<span class="ok">Confirmed</span>'
-    : '<span class="warn">Not confirmed yet: open the email from Fog Mode (no-reply@sns.amazonaws.com, check spam) and tap Confirm subscription</span>';
+  (v.lines || []).forEach((l) => $("s-facts").append(el("li", "", l)));
+
+  drawJourney(v.journey, known ? a : null);
+  drawChart(v.history || []);
+  drawMails(v.sent || []);
+
+  $("s-email").innerHTML = "";
+  $("s-email").append(v.email_confirmed ? el("span", "ok", "Confirmed") : el("span", "warn", "Not confirmed yet"));
   $("s-checked").textContent = v.last_checked_min == null ? "Not yet"
     : v.last_checked_min < 1 ? "Just now" : `${v.last_checked_min} min ago`;
-  const r = v.last_report;
-  $("s-report").textContent = r ? `${r.station || "On the way"}, ${lateText(r.delay_min)}${v.stale ? " (old: we may have lost track)" : ""}` : "None yet";
-  $("s-sent").textContent = `${v.emails_sent} of 3 at most`;
+  const rep = v.last_report;
+  $("s-report").textContent = rep ? `${rep.station || "On the way"}, ${lateText(rep.delay_min)}${v.stale ? " (old: we may have lost track)" : ""}` : "None yet";
+  $("s-checks").textContent = v.checks;
 }
 
-function lateText(min) {
-  const m = Math.round(min);
-  return m === 0 ? "on time" : `${Math.abs(m)} min ${m > 0 ? "late" : "early"}`;
+function drawJourney(j, a) {
+  const ol = $("s-journey"); ol.innerHTML = "";
+  const step = (cls, when, was, what) => {
+    const li = el("li", cls);
+    const top = el("div"); top.append(el("span", "when", when));
+    if (was) top.append(el("span", "was", was));
+    li.append(top, el("div", "what", what)); ol.append(li);
+  };
+  if (j.dep1) step("", `${hhmm(j.dep1)} ${day(j.dep1)}`, "", `Board ${j.train1}`);
+  const late1 = a ? Math.round(a.delay1_min) : 0, late2 = a ? Math.round(a.delay2_min) : 0;
+  const arr = late1 ? plus(j.arr1, late1) : j.arr1, dep = late2 ? plus(j.dep2, late2) : j.dep2;
+  step("", `${hhmm(arr)} ${day(arr)}`, late1 ? hhmm(j.arr1) : "",
+       `${j.train1} reaches ${j.junction}${late1 ? ` (expected, ${lateText(late1)})` : " (due)"}`);
+  step("change", `${Math.round(j.transfer_min)} min`, "", "to change platforms");
+  step("", `${hhmm(dep)} ${day(dep)}`, late2 ? hhmm(j.dep2) : "",
+       `${j.train2} leaves${j.destination ? ` for ${j.destination}` : ""}${late2 ? ` (expected, ${lateText(late2)})` : " (due)"}`);
+}
+
+function drawChart(h) {
+  const box = $("s-chart"); box.innerHTML = "";
+  if (h.length < 2) { box.append(el("p", "empty", "The chart appears after the first train's second live report.")); return; }
+  const W = 600, H = 200, L = 44, R = 12, T = 14, B = 28;
+  const ts = h.map((p) => new Date(p.at).getTime()), ds = h.map((p) => p.delay_min);
+  const t0 = Math.min(...ts), t1 = Math.max(...ts) || t0 + 1;
+  const top = Math.max(60, Math.ceil(Math.max(...ds) / 60) * 60), low = Math.min(0, Math.floor(Math.min(...ds) / 60) * 60);
+  const x = (t) => L + (W - L - R) * (t - t0) / Math.max(1, t1 - t0);
+  const y = (d) => T + (H - T - B) * (1 - (d - low) / (top - low));
+  const pts = h.map((p, i) => `${x(ts[i]).toFixed(1)},${y(ds[i]).toFixed(1)}`);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Delay of the first train over time, now ${lateText(ds[ds.length - 1])}">`;
+  for (let d = low; d <= top; d += top - low > 240 ? 120 : 60) {
+    s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${y(d)}" y2="${y(d)}"/>`;
+    s += `<text class="lbl" x="${L - 6}" y="${y(d) + 4}" text-anchor="end">${d / 60 ? `${d / 60} h` : "0"}</text>`;
+  }
+  s += `<polygon class="area" points="${x(t0)},${y(low)} ${pts.join(" ")} ${x(t1)},${y(low)}"/>`;
+  s += `<polyline class="line" points="${pts.join(" ")}"/>`;
+  h.forEach((p, i) => { s += `<circle class="pt" cx="${x(ts[i])}" cy="${y(ds[i])}" r="3.5"><title>${hhmm(p.at)} · ${lateText(p.delay_min)}</title></circle>`; });
+  s += `<text class="lbl" x="${L}" y="${H - 8}">${hhmm(h[0].at)}</text>`;
+  s += `<text class="lbl" x="${W - R}" y="${H - 8}" text-anchor="end">${hhmm(h[h.length - 1].at)}</text></svg>`;
+  box.innerHTML = s;
+  const last = h[h.length - 1];
+  box.append(el("p", "hint", `Latest: ${last.station || "on the way"}, ${lateText(last.delay_min)} at ${hhmm(last.at)}.`));
+}
+
+function drawMails(sent) {
+  const box = $("s-mails"); box.innerHTML = "";
+  $("s-sent").textContent = `· ${sent.length} of 3 at most`;
+  for (let i = 0; i < 3; i++) {
+    const s = sent[i];
+    const slot = el("div", s ? `slot sent ${s}` : "slot");
+    slot.append(el("b", "", s ? (LABEL[s] || s) : "—"), s ? `email ${i + 1}` : "not needed");
+    box.append(slot);
+  }
 }
 
 $("new-trip").addEventListener("click", () => { history.pushState("", "", location.pathname); route(); });
+$("home").addEventListener("click", (e) => { e.preventDefault(); history.pushState("", "", location.pathname); route(); });
 function route() {
   const m = location.hash.match(/t=([0-9a-f]{12})/);
-  if (m) { showStatus(m[1]); } else { clearTimeout(timer); $("setup").hidden = false; $("status").hidden = true; }
+  if (m) { showStatus(m[1]); window.scrollTo(0, 0); }
+  else { clearTimeout(timer); $("setup").hidden = false; $("status").hidden = true; }
 }
 window.addEventListener("hashchange", route);
 route();
