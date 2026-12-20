@@ -29,7 +29,7 @@ from .store import TripRecord
 HERE = Path(__file__).parent
 log = logging.getLogger(__name__)
 DEMO = HERE / "recordings" / "recorded-delhi-kanpur-darbhanga-2026-12-18.json"
-DEMO_FROM = "2026-12-18T00:20:00+05:30"  # skip the calm evening: the story starts here
+DEMO_FROM = "2026-12-18T01:00:00+05:30"  # the first alert lands minutes after confirming
 DEMO_SPEED = 20  # one check a minute
 SAMPLE_LABEL = "Sample trip"  # the demo's title on the page and in email subjects
 FIRST_CHECK = timedelta(minutes=1)
