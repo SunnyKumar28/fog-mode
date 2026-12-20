@@ -28,6 +28,7 @@ class TripRecord:
     replay: dict | None = None
     speed: float = 1.0
     started: datetime | None = None  # real time the replay clock started
+    due: datetime | None = None  # real time the next check was booked for
     created: datetime | None = None  # real time the trip was set up
     summary: str = ""  # the sentence echoed back at setup
     label: str = ""  # the traveller's own name for the trip, e.g. "Maa's trip"
@@ -69,6 +70,7 @@ def dump(rec: TripRecord) -> str:
             "replay": rec.replay,
             "speed": rec.speed,
             "started": _iso(rec.started),
+            "due": _iso(rec.due),
             "created": _iso(rec.created),
             "summary": rec.summary,
             "label": rec.label,
@@ -104,6 +106,7 @@ def load(text: str) -> TripRecord:
         replay=d["replay"],
         speed=d["speed"],
         started=_dt(d["started"]),
+        due=_dt(d.get("due")),
         created=_dt(d.get("created")),
         summary=d.get("summary", ""),
         label=d.get("label", ""),

@@ -201,8 +201,9 @@ def _count_email(cloud, email: str) -> None:
 def _start(cloud, rec: TripRecord, email: str, now: datetime) -> dict:
     rec.created = now
     rec.subscription = cloud.subscribe(rec.trip_id, email)
+    rec.due = now + FIRST_CHECK
     cloud.save(rec)
-    cloud.schedule(rec.trip_id, now + FIRST_CHECK, 0)
+    cloud.schedule(rec.trip_id, rec.due, 0)
     return {
         "trip_id": rec.trip_id,
         "summary": rec.summary,

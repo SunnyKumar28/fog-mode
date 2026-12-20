@@ -45,6 +45,10 @@ def check_trip(trip_id: str, cloud, real_now: datetime) -> Assessment | None:
         return None
     rec.wakes += 1  # names the next schedule, so a retried invocation books it only once
     result = None
+    if rec.replay is not None and rec.due and real_now > rec.due:
+        # Scheduler fires up to a minute late. At replay speed that is 20 minutes of
+        # train time, enough to age every report out; so the clock waits instead.
+        rec.started += real_now - rec.due
 
     if not rec.confirmed and not cloud.email_confirmed(rec.subscription):
         # Nobody can hear us yet: spend no train data, and hold the replay clock.
@@ -70,6 +74,7 @@ def check_trip(trip_id: str, cloud, real_now: datetime) -> Assessment | None:
         cloud.finish(rec)
     else:
         cloud.schedule(trip_id, wake, rec.wakes)
+        rec.due = wake
     cloud.save(rec)
     return result
 

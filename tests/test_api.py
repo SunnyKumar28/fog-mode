@@ -94,6 +94,20 @@ def test_demo_replays_the_real_night_and_the_status_page_follows_it():
     assert view["sent"] == ["AT_RISK", "ON_TRACK"]
 
 
+def test_demo_still_alerts_when_the_scheduler_fires_late():
+    # EventBridge Scheduler fires within the minute after the booked time. At 20x that
+    # used to add up to 20 minutes of train time per check, so no two reports were ever
+    # fresh together and the demo never alerted.
+    cloud = FakeCloud()
+    _, made = call(cloud, "POST", "/api/demo", {"email": "judge@example.com"})
+    cloud.confirm_all()
+    when = NOW + timedelta(minutes=1, seconds=50)
+    while (result := check_trip(made["trip_id"], cloud, when)) and not result.done:
+        when = cloud.schedules[-1] + timedelta(seconds=50)
+    subjects = [subject for _, subject, _ in cloud.emails]
+    assert [s.split("]")[1].split(":")[0].strip() for s in subjects] == ["At risk", "Back on track"]
+
+
 def test_live_trips_are_capped_to_protect_the_data_plan():
     cloud = FakeCloud()
     for i in range(LIVE_SLOTS):
