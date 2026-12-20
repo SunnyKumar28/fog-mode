@@ -4,6 +4,7 @@
 
 Fog Mode watches a two-train journey on Indian Railways during fog season. You enter your two trains once. It stays quiet while your connection is safe. It emails you only when the evidence says the connection is really at risk, and it tells you what to do and which later trains still work.
 
+**Try it:** https://sunnykumar28.github.io/fog-mode/ (press **Try a sample trip** to see an alert arrive in about 5 minutes).
 
 ---
 
