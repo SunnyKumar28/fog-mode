@@ -6,6 +6,8 @@ Fog Mode watches a two-train journey on Indian Railways during fog season. You e
 
 **Try it:** https://sunnykumar28.github.io/fog-mode/ (press **Try a sample trip** to see an alert arrive in about 5 minutes).
 
+**Watch the demo:** [Fog Mode demo video](https://drive.google.com/file/d/11VLOUyJEgJJVjoKMmGjrzDBMf_BKNpXU/view?usp=sharing): a walkthrough of how the app looks, how it works and what it does.
+
 ---
 
 ## Contents
