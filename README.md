@@ -4,7 +4,6 @@
 
 Fog Mode watches a two-train journey on Indian Railways during fog season. You enter your two trains once. It stays quiet while your connection is safe. It emails you only when the evidence says the connection is really at risk, and it tells you what to do and which later trains still work.
 
-> Built for [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter) (WeMakeDevs × AWS Builder Center), 17–20 December 2026. Runs on AWS in ap-south-1 (Mumbai).
 
 ---
 
